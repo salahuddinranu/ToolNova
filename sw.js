@@ -1,43 +1,21 @@
-const CACHE_NAME = 'toolnova-v2';
+const CACHE_NAME = 'toolnova-pro-v2';
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/all-tools.html',
-  '/assets/css/style.css',
-  '/assets/js/app.js',
-  '/assets/js/theme.js',
-  '/assets/js/icons.js',
-  '/assets/js/tools-registry.js'
+  '/', '/index.html', '/all-tools.html', '/assets/css/style.css',
+  '/assets/js/app.js', '/assets/js/theme.js', '/assets/js/icons.js', '/assets/js/tools-registry.js'
 ];
-
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache)));
 });
-
 self.addEventListener('fetch', event => {
   event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        // Agar cache mein file mil jaye to woh dikhao, warna internet se lao
-        return response || fetch(event.request);
-      })
-  );
-});
-
-self.addEventListener('activate', event => {
-  const cacheWhitelist = [CACHE_NAME];
-  event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheWhitelist.indexOf(cacheName) === -1) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.match(event.request).then(response => {
+      if(response) return response;
+      return fetch(event.request).then(res => {
+        return caches.open(CACHE_NAME).then(cache => {
+          cache.put(event.request.url, res.clone());
+          return res;
+        });
+      });
+    }).catch(() => caches.match('/index.html'))
   );
 });
