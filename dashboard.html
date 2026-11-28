@@ -125,6 +125,7 @@
       if (profile.is_pro) {
         document.getElementById('plan-status').textContent = "Pro (Active)";
         document.getElementById('plan-status').style.color = "var(--color-primary)";
+        document.getElementById('pro-badge').style.display = 'inline-block';
       } else if (currentUser.email !== ADMIN_EMAIL) {
         document.getElementById('pro-upsell').style.display = 'block';
       }
