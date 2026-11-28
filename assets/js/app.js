@@ -501,3 +501,10 @@ document.addEventListener('DOMContentLoaded', function() {
     canonical.href = canonical.href.replace(OLD_URL, NEW_URL);
   }
 })();
+document.addEventListener('DOMContentLoaded', function() {
+  if (localStorage.getItem('cookie_consent') === 'true') return;
+  const banner = document.createElement('div');
+  banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:var(--color-card);border-top:1px solid var(--color-border);padding:1rem;display:flex;justify-content:space-between;align-items:center;z-index:10000;';
+  banner.innerHTML = '<div style="font-size:0.9rem;">🍪 We use cookies to improve your experience. <a href="/privacy.html" style="color:var(--color-primary);">Learn more</a></div><button onclick="localStorage.setItem(\'cookie_consent\',\'true\');this.parentElement.remove();" class="btn btn-primary" style="padding:0.5rem 1rem;">Accept</button>';
+  document.body.appendChild(banner);
+});
