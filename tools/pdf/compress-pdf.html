@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Compress PDF — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Compress PDF</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Reduce PDF file size without losing quality.</p>
+  <input type="file" id="pdf-input" accept="application/pdf" style="margin-bottom:1rem;">
+  <button class="btn btn-primary" onclick="compress()">Compress PDF</button>
+  <p id="status" style="margin-top:1rem;font-weight:bold;"></p>
+</main>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+  async function compress() {
+    const file = document.getElementById('pdf-input').files[0];
+    if(!file) return alert("Select a PDF first.");
+    const status = document.getElementById('status');
+    status.textContent = "Processing...";
+    const arrayBuffer = await file.arrayBuffer();
+    const { PDFDocument } = PDFLib;
+    const pdf = await PDFDocument.load(arrayBuffer);
+    // Basic compression by saving with objectsPerTick
+    const pdfBytes = await pdf.save({ useObjectStreams: true });
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'compressed.pdf'; a.click();
+    status.textContent = "✅ Compressed successfully!";
+  }
+</script>
+</body></html>
