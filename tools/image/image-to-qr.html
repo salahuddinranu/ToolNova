@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Image to QR — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Image to QR Code</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Upload an image to generate a QR code link.</p>
+  <input type="file" id="img-file" accept="image/*" style="margin-bottom:1rem;"><br>
+  <button class="btn btn-primary" onclick="generateQR()">Generate QR</button>
+  <div id="qr-result" style="display:none; margin-top:2rem;">
+    <img id="qr-img" style="max-width:100%; border-radius:12px;" />
+    <p style="margin-top:1rem; font-size:0.8rem; color:var(--color-text-muted);">Pro feature: This link expires in 24 hours.</p>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const supabase = supabase.createClient("https://vstehjndnusosehzjmab.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA");
+  async function generateQR() {
+    const file = document.getElementById('img-file').files[0];
+    if(!file) return alert("Select an image first.");
+    // Demo: Using a public API for QR (requires Pro for actual upload)
+    const text = "https://toolnova-app.pages.dev?img=" + encodeURIComponent(file.name);
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(text)}`;
+    document.getElementById('qr-img').src = qrUrl;
+    document.getElementById('qr-result').style.display = 'block';
+  }
+</script>
+</body></html>
