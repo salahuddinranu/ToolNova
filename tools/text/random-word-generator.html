@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Random Word — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Random Word Generator</h1>
+  <h2 id="word" style="font-size:3rem; margin:2rem 0; color:var(--color-primary);">Apple</h2>
+  <button class="btn btn-primary" onclick="genWord()">Generate New Word</button>
+</main>
+<script>
+  const words = ["Apple", "Brave", "Crane", "Delta", "Eagle", "Flame", "Ghost", "Heart", "Igloo", "Joker", "Kite", "Lemon", "Mango", "Night", "Ocean", "Piano", "Queen", "River", "Snake", "Tiger", "Unity", "Voice", "Water", "Xenon", "Youth", "Zebra"];
+  function genWord() {
+    document.getElementById('word').textContent = words[Math.floor(Math.random() * words.length)];
+  }
+</script>
+</body></html>
