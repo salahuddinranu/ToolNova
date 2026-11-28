@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>BMI Calculator — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;">
+  <h1>BMI Calculator</h1>
+  <input type="number" id="weight" placeholder="Weight (kg)" style="width:100%;padding:0.8rem;margin-bottom:1rem;border-radius:8px;">
+  <input type="number" id="height" placeholder="Height (cm)" style="width:100%;padding:0.8rem;margin-bottom:1rem;border-radius:8px;">
+  <button class="btn btn-primary" style="width:100%;" onclick="calcBMI()">Calculate</button>
+  <h2 id="result" style="text-align:center;margin-top:2rem;"></h2>
+</main>
+<script>
+  function calcBMI() {
+    const w = parseFloat(document.getElementById('weight').value);
+    const h = parseFloat(document.getElementById('height').value) / 100;
+    if(!w || !h) return alert("Enter valid numbers.");
+    const bmi = (w / (h * h)).toFixed(1);
+    document.getElementById('result').textContent = `Your BMI is ${bmi}`;
+  }
+</script>
+</body></html>
