@@ -44,7 +44,7 @@ const TOOLS = [
   { id: 'text-to-morse', name: 'Text to Morse', category: 'text', description: 'Convert text to Morse code.', icon: '📡', tags: ['morse'], type: 'client', status: 'ready' },
   { id: 'binary-to-text', name: 'Binary to Text', category: 'text', description: 'Convert binary to readable text.', icon: '🔤', tags: ['binary'], type: 'client', status: 'ready' },
   { id: 'html-entity-converter', name: 'HTML Entity Converter', category: 'text', description: 'Encode/decode HTML entities.', icon: '🏷️', tags: ['html'], type: 'client', status: 'ready' },
-
+{ id: 'random-word-generator', name: 'Random Word Generator', category: 'text', description: 'Generate random words.', icon: 'shuffle', tags: ['random', 'words'], type: 'client', status: 'ready' },
   // ================= DEVELOPER TOOLS =================
   { id: 'json-formatter', name: 'JSON Formatter', category: 'developer', description: 'Format and beautify JSON.', icon: '{ }', tags: ['json'], type: 'client', status: 'ready' },
   { id: 'base64-encoder', name: 'Base64 Encoder', category: 'developer', description: 'Encode text to Base64.', icon: '🔐', tags: ['encode'], type: 'client', status: 'ready' },
