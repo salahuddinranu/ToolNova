@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Image Cropper — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Image Cropper</h1>
+  <p style="color:var(--color-text-secondary);">Upload an image and crop it easily.</p>
+  <input type="file" id="img-input" accept="image/*" style="margin-bottom:1rem;"><br>
+  <canvas id="canvas" style="max-width:100%; display:none; margin:0 auto;"></canvas>
+  <div id="controls" style="display:none; margin-top:1rem;">
+    <button class="btn btn-primary" onclick="crop()">Download Cropped Image</button>
+  </div>
+</main>
+<script>
+  document.getElementById('img-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.getElementById('canvas');
+        canvas.width = img.width; canvas.height = img.height;
+        canvas.style.display = 'block';
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        // Simple square crop from center for demo
+        document.getElementById('controls').style.display = 'block';
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  function crop() {
+    const canvas = document.getElementById('canvas');
+    const size = Math.min(canvas.width, canvas.height);
+    const x = (canvas.width - size) / 2;
+    const y = (canvas.height - size) / 2;
+    const data = canvas.getContext('2d').getImageData(x, y, size, size);
+    const newCanvas = document.createElement('canvas');
+    newCanvas.width = size; newCanvas.height = size;
+    newCanvas.getContext('2d').putImageData(data, 0, 0);
+    const a = document.createElement('a');
+    a.href = newCanvas.toDataURL('image/jpeg');
+    a.download = 'cropped.jpg'; a.click();
+  }
+</script>
+</body></html>
