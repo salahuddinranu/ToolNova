@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>File Hash — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>File Hash Generator</h1>
+  <input type="file" id="file-input" style="margin-bottom:1rem;"><br>
+  <button class="btn btn-primary" onclick="genHash()">Generate SHA-256</button>
+  <div id="result" style="margin-top:1rem; padding:1rem; background:var(--color-bg-secondary); border-radius:8px; word-break:break-all;"></div>
+</main>
+<script>
+  async function genHash() {
+    const file = document.getElementById('file-input').files[0];
+    if(!file) return alert("Select a file.");
+    const buffer = await file.arrayBuffer();
+    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    document.getElementById('result').textContent = hashHex;
+  }
+</script>
+</body></html>
