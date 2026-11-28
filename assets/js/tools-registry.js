@@ -74,7 +74,7 @@ const TOOLS = [
   { id: 'cgpa-calculator', name: 'CGPA Calculator', category: 'calculator', description: 'Calculate your GPA/CGPA.', icon: '🎓', tags: ['gpa'], type: 'client', status: 'ready' },
   { id: 'compound-interest-calculator', name: 'Compound Interest', category: 'calculator', description: 'Calculate compound interest.', icon: '📈', tags: ['finance'], type: 'client', status: 'ready' },
   { id: 'loan-calculator', name: 'Loan Payment Estimator', category: 'calculator', description: 'Calculate loan payments.', icon: '🏦', tags: ['loan'], type: 'client', status: 'ready' },
-
+{ id: 'bmi-calculator', name: 'BMI Calculator', category: 'calculator', description: 'Calculate BMI.', icon: 'activity', tags: ['bmi'], type: 'client', status: 'ready' },
   // ================= SECURITY =================
   { id: 'password-generator', name: 'Password Generator', category: 'security', description: 'Generate strong passwords.', icon: '🔑', tags: ['secure'], type: 'client', status: 'ready' },
   { id: 'hash-generator', name: 'Hash Generator', category: 'security', description: 'Generate SHA hashes.', icon: '#️⃣', tags: ['sha256'], type: 'client', status: 'ready' },
