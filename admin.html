@@ -126,7 +126,14 @@
 
     renderUsers(profiles);
   }
-
+async function loadVisitors() {
+  const { data: logs } = await supabaseClient.from('visitor_logs').select('*').order('visit_time', { ascending: false }).limit(50);
+  const tbody = document.getElementById('visitor-list');
+  tbody.innerHTML = '';
+  logs.forEach(log => {
+    tbody.innerHTML += `<tr><td>${log.email}</td><td>${log.ip_address}</td><td>${new Date(log.visit_time).toLocaleString()}</td></tr>`;
+  });
+}
   function renderUsers(profiles) {
     const tbody = document.getElementById('user-list');
     tbody.innerHTML = '';
