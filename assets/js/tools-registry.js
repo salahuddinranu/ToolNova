@@ -28,6 +28,7 @@ const TOOLS = [
   { id: 'image-flipper', name: 'Image Flipper', category: 'image', description: 'Flip images horizontally or vertically.', icon: '🔄', tags: ['flip', 'mirror'], type: 'client', status: 'ready' },
   { id: 'grayscale-converter', name: 'Grayscale Converter', category: 'image', description: 'Convert image to black and white.', icon: '⬛', tags: ['b&w', 'grayscale'], type: 'client', status: 'ready' },
 { id: 'image-to-base64', name: 'Image to Base64', category: 'image', description: 'Convert images to Base64.', icon: 'image', tags: ['image', 'base64'], type: 'client', status: 'ready' },
+ { id: 'image-to-qr', name: 'Image to QR', category: 'image', description: 'Convert images to QR codes.', icon: 'qr-code', tags: ['image', 'qr'], type: 'client', status: 'ready' },
   // ================= VIDEO TOOLS =================
   { id: 'youtube-video-downloader', name: 'YouTube Video Downloader', category: 'video', description: 'Download YouTube videos in MP4 or MP3.', icon: '📥', tags: ['youtube', 'download', 'video', 'mp3', 'mp4'], type: 'server', status: 'ready' },
   { id: 'youtube-thumbnail', name: 'YouTube Thumbnail', category: 'image', description: 'Download YouTube video thumbnails.', icon: '📺', tags: ['youtube', 'thumbnail'], type: 'client', status: 'ready' },
