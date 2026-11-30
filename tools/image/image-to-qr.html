@@ -6,73 +6,52 @@
   <link rel="stylesheet" href="/assets/css/style.css" />
   <script src="/assets/js/theme.js"></script>
   <script src="/assets/js/app.js" defer></script>
-  <script src="/assets/js/icons.js" defer></script>
-  <style>
-    .qr-container { max-width: 600px; margin: 0 auto; background: var(--color-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); text-align: center; }
-    .file-upload { display: block; width: 100%; padding: 1.5rem; border: 2px dashed var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-secondary); cursor: pointer; margin-bottom: 1.5rem; transition: 0.2s; }
-    .file-upload:hover { border-color: var(--color-primary); background: var(--color-primary-light); }
-    .qr-result { display: none; margin-top: 2rem; padding: 1.5rem; background: var(--color-bg); border-radius: var(--radius-md); border: 1px solid var(--color-primary); }
-    .qr-result img { max-width: 250px; border-radius: 12px; margin-bottom: 1rem; border: 4px solid white; box-shadow: var(--shadow-md); }
-  </style>
 </head>
 <body>
-<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul><div class="nav-actions"><button id="theme-toggle" class="icon-btn"><span id="theme-icon">🌙</span></button></div></nav></div></header>
-
-<main class="container" style="padding: 3rem 1rem;">
-  <div class="qr-container">
-    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Image to QR Code</h1>
-    <p style="color: var(--color-text-secondary); margin-bottom: 2rem;">Convert any image into a scannable QR code. The image will show up when scanned.</p>
-
-    <label class="file-upload" id="upload-label">
-      <input type="file" id="img-file" accept="image/*" style="display: none;">
-      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📸</div>
-      <h3 style="font-size: 1.1rem; color: var(--color-primary);" id="file-name">Click to select an image</h3>
-      <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.5rem;">(Max size: 10KB for best QR results)</p>
-    </label>
-    
-    <button class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 1rem;" onclick="generateQR()">Generate QR Code</button>
-
-    <div id="qr-result" class="qr-result">
-      <h3 style="color: var(--color-success); margin-bottom: 1rem;">✅ QR Code Generated!</h3>
-      <img id="qr-img" src="" alt="QR Code" />
-      <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem;">Scan this code to view the image directly.</p>
-      <a id="download-qr" class="btn btn-secondary" download="qr-code.png">Download QR Code</a>
-    </div>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Image to QR Code</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Convert any image into a scannable QR code. The image will show up when scanned.</p>
+  <input type="file" id="img-file" accept="image/*" style="margin-bottom:1rem;"><br>
+  <button class="btn btn-primary" onclick="generateQR()" style="width:100%;">Generate QR Code</button>
+  <div id="qr-result" style="display:none; margin-top:2rem; background:var(--color-card); padding:1.5rem; border-radius:12px; border:1px solid var(--color-border);">
+    <img id="qr-img" style="max-width:250px; border-radius:12px; border:4px solid white; box-shadow:var(--shadow-md);" />
+    <br><br>
+    <a id="download-qr" class="btn btn-secondary" download="qr-code.png">Download QR</a>
   </div>
 </main>
-
 <script>
-  let selectedFile = null;
-
-  document.getElementById('img-file').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if(file) {
-      selectedFile = file;
-      document.getElementById('file-name').textContent = file.name;
-      document.getElementById('upload-label').style.borderColor = 'var(--color-success)';
-    }
-  });
-
   function generateQR() {
-    if(!selectedFile) {
-      alert("Please select an image first.");
-      return;
-    }
+    const file = document.getElementById('img-file').files[0];
+    if(!file) return alert("Select an image first.");
 
-    // File ko Base64 (Data URI) mein convert karein
     const reader = new FileReader();
     reader.onload = function(event) {
-      const base64String = event.target.result; // Yeh asli image ka data hai
+      const img = new Image();
+      img.onload = function() {
+        // Image ko resize karein taake QR mein fit ho jaye (Max 150x150)
+        const canvas = document.createElement('canvas');
+        const maxSize = 150;
+        let width = img.width, height = img.height;
+        if (width > height) { if (width > maxSize) { height *= maxSize / width; width = maxSize; } }
+        else { if (height > maxSize) { width *= maxSize / height; height = maxSize; } }
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Image ko Base64 (JPEG quality 0.6) mein convert karein taake size chhota ho
+        const base64Image = canvas.toDataURL('image/jpeg', 0.6);
 
-      // Base64 string bohat lambi hoti hai, isliye QR code ka size bada rakhna parta hai
-      // Agar image 10KB se bari ho to QR scan nahi hoga
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(base64String)}`;
-      
-      document.getElementById('qr-img').src = qrUrl;
-      document.getElementById('download-qr').href = qrUrl;
-      document.getElementById('qr-result').style.display = 'block';
+        // QR Code API mein Base64 data bhejein
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(base64Image)}`;
+        
+        document.getElementById('qr-img').src = qrUrl;
+        document.getElementById('download-qr').href = qrUrl;
+        document.getElementById('qr-result').style.display = 'block';
+      };
+      img.src = event.target.result;
     };
-    reader.readAsDataURL(selectedFile);
+    reader.readAsDataURL(file);
   }
 </script>
 </body></html>
