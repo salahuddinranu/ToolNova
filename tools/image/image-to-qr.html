@@ -11,10 +11,12 @@
 
 <main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
   <h1>Image to QR Code</h1>
-  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Select a small image (under 1MB). The QR will show the image directly.</p>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Upload an image. The QR code will contain a link to view the image.</p>
 
   <input type="file" id="img-file" accept="image/*" style="margin-bottom:1.5rem; display:block; margin-left:auto; margin-right:auto;">
-  <button class="btn btn-primary" onclick="generateQR()" style="width:100%;">Generate QR Code</button>
+  
+  <button class="btn btn-primary" onclick="generateQR()" style="width:100%;" id="gen-btn">Generate QR Code</button>
+  <p id="status" style="margin-top:1rem; font-weight:bold; color:var(--color-primary);"></p>
 
   <div id="qr-result" style="display:none; margin-top:2rem; background:var(--color-card); padding:1.5rem; border-radius:12px; border:1px solid var(--color-border);">
     <img id="qr-img" style="max-width:250px; border-radius:12px; border:4px solid white; box-shadow:var(--shadow-md);" />
@@ -24,43 +26,51 @@
 </main>
 
 <script>
-  function generateQR() {
+  async function generateQR() {
     const file = document.getElementById('img-file').files[0];
     if(!file) return alert("Please select an image first.");
 
-    const reader = new FileReader();
-    reader.onload = function(event) {
-      const img = new Image();
-      img.onload = function() {
-        // Image ko resize karein taake QR mein fit ho jaye (Max 150x150)
-        const canvas = document.createElement('canvas');
-        const maxSize = 150;
-        let width = img.width, height = img.height;
-        
-        if (width > height) { 
-          if (width > maxSize) { height *= maxSize / width; width = maxSize; } 
-        } else { 
-          if (height > maxSize) { width *= maxSize / height; height = maxSize; } 
-        }
-        
-        canvas.width = width; 
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        
-        // Image ko Base64 (JPEG quality 0.6) mein convert karein
-        const base64Image = canvas.toDataURL('image/jpeg', 0.6);
+    const btn = document.getElementById('gen-btn');
+    const status = document.getElementById('status');
+    
+    btn.disabled = true;
+    btn.textContent = "Uploading Image...";
+    status.textContent = "Please wait, uploading image...";
 
-        // QR Code API mein Base64 data bhejein
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(base64Image)}`;
-        
-        document.getElementById('qr-img').src = qrUrl;
-        document.getElementById('download-qr').href = qrUrl;
-        document.getElementById('qr-result').style.display = 'block';
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
+    try {
+      // 1. Image ko free API par upload karein taake link mil jaye
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', 'docs_upload_example_us_preset'); // Free preset
+
+      const response = await fetch('https://api.cloudinary.com/v1_1/demo/image/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+      
+      if(!data.secure_url) {
+        throw new Error("Upload failed. Try a smaller image.");
+      }
+
+      // 2. Jo link mila usay QR code mein daalein
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(data.secure_url)}`;
+      
+      document.getElementById('qr-img').src = qrUrl;
+      document.getElementById('download-qr').href = qrUrl;
+      document.getElementById('qr-result').style.display = 'block';
+      
+      status.textContent = "✅ QR Code Generated!";
+      status.style.color = "var(--color-success)";
+
+    } catch (error) {
+      status.textContent = "❌ Error: " + error.message;
+      status.style.color = "var(--color-error)";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Generate QR Code";
+    }
   }
 </script>
 </body></html>
