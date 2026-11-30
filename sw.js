@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toolnova-v6'; // Version change kiya
+const CACHE_NAME = 'toolnova-v7'; // Version change kiya taake naya code apply ho
 
 const urlsToCache = [
   '/',
@@ -32,23 +32,35 @@ self.addEventListener('activate', event => {
   );
 });
 
-// 3. Fetch: Pehle cache se dikhao, agar na mile to internet se lao
+// 3. Fetch: Network first, Cache fallback
 self.addEventListener('fetch', event => {
+  // Sirf GET requests handle karein
+  if (event.request.method !== 'GET') return;
+
   event.respondWith(
-    caches.match(event.request).then(cachedResponse => {
-      if (cachedResponse) {
-        return cachedResponse; // Cache se mil gaya
+    fetch(event.request).then(response => {
+      // Agar response redirect hai, toh directly return kar do (cache mein save mat karo)
+      if (response.redirected) {
+        return response;
       }
-      // Cache mein nahi hai, internet se lao
-      return fetch(event.request).then(response => {
-        // Nayi file ko bhi cache mein save karlo
-        return caches.open(CACHE_NAME).then(cache => {
-          cache.put(event.request, response.clone());
-          return response;
+
+      // Nayi file ko cache mein save karlo
+      return caches.open(CACHE_NAME).then(cache => {
+        cache.put(event.request, response.clone());
+        return response;
+      });
+    }).catch(() => {
+      // Agar internet nahi hai, toh cache se dikhao
+      return caches.match(event.request).then(cachedResponse => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        // Cache mein bhi nahi hai
+        return new Response("Offline. Please check your internet connection.", {
+          status: 503,
+          statusText: "Offline",
+          headers: new Headers({ 'Content-Type': 'text/plain' })
         });
-      }).catch(() => {
-        // Agar internet bhi nahi hai, to kuch mat dikhao
-        return new Response("Offline", { status: 503, statusText: "Offline" });
       });
     })
   );
