@@ -4,26 +4,29 @@
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Image to QR Code — ToolNova</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
-  <script src="/assets/js/theme.js"></script>
-  <script src="/assets/js/app.js" defer></script>
+  <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script>
 </head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+
 <main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
   <h1>Image to QR Code</h1>
-  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Convert any image into a scannable QR code. The image will show up when scanned.</p>
-  <input type="file" id="img-file" accept="image/*" style="margin-bottom:1rem;"><br>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Select a small image (under 1MB). The QR will show the image directly.</p>
+
+  <input type="file" id="img-file" accept="image/*" style="margin-bottom:1.5rem; display:block; margin-left:auto; margin-right:auto;">
   <button class="btn btn-primary" onclick="generateQR()" style="width:100%;">Generate QR Code</button>
+
   <div id="qr-result" style="display:none; margin-top:2rem; background:var(--color-card); padding:1.5rem; border-radius:12px; border:1px solid var(--color-border);">
     <img id="qr-img" style="max-width:250px; border-radius:12px; border:4px solid white; box-shadow:var(--shadow-md);" />
     <br><br>
-    <a id="download-qr" class="btn btn-secondary" download="qr-code.png">Download QR</a>
+    <a id="download-qr" class="btn btn-secondary" download="qr-code.png">Download QR Image</a>
   </div>
 </main>
+
 <script>
   function generateQR() {
     const file = document.getElementById('img-file').files[0];
-    if(!file) return alert("Select an image first.");
+    if(!file) return alert("Please select an image first.");
 
     const reader = new FileReader();
     reader.onload = function(event) {
@@ -33,13 +36,19 @@
         const canvas = document.createElement('canvas');
         const maxSize = 150;
         let width = img.width, height = img.height;
-        if (width > height) { if (width > maxSize) { height *= maxSize / width; width = maxSize; } }
-        else { if (height > maxSize) { width *= maxSize / height; height = maxSize; } }
-        canvas.width = width; canvas.height = height;
+        
+        if (width > height) { 
+          if (width > maxSize) { height *= maxSize / width; width = maxSize; } 
+        } else { 
+          if (height > maxSize) { width *= maxSize / height; height = maxSize; } 
+        }
+        
+        canvas.width = width; 
+        canvas.height = height;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
         
-        // Image ko Base64 (JPEG quality 0.6) mein convert karein taake size chhota ho
+        // Image ko Base64 (JPEG quality 0.6) mein convert karein
         const base64Image = canvas.toDataURL('image/jpeg', 0.6);
 
         // QR Code API mein Base64 data bhejein
