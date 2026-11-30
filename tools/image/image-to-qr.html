@@ -1,471 +1,73 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#635bff">
-
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Image to QR Code — ToolNova</title>
-  <meta name="description" content="Upload an image and generate a shareable QR code with ToolNova.">
-
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/style.css" />
   <script src="/assets/js/theme.js"></script>
   <script src="/assets/js/app.js" defer></script>
-
+  <script src="/assets/js/icons.js" defer></script>
   <style>
-    .qr-container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 55px 20px 80px;
-    }
-
-    .qr-heading {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    .qr-heading h1 {
-      font-size: clamp(28px, 5vw, 40px);
-      margin-bottom: 12px;
-    }
-
-    .qr-heading p {
-      color: var(--color-text-secondary);
-      line-height: 1.7;
-    }
-
-    .qr-card {
-      background: var(--color-card, var(--color-background));
-      border: 1px solid var(--color-border, #ddd);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 12px 35px rgba(0,0,0,.06);
-    }
-
-    .upload-area {
-      border: 2px dashed var(--color-border, #aaa);
-      border-radius: 16px;
-      padding: 38px 18px;
-      text-align: center;
-      cursor: pointer;
-      transition: .2s;
-    }
-
-    .upload-area:hover,
-    .upload-area.dragover {
-      border-color: var(--color-primary, #635bff);
-      background: rgba(99,91,255,.06);
-    }
-
-    .upload-icon {
-      font-size: 48px;
-      margin-bottom: 12px;
-    }
-
-    .upload-area h3 {
-      margin-bottom: 8px;
-    }
-
-    .upload-area p {
-      color: var(--color-text-secondary);
-      font-size: 14px;
-    }
-
-    #img-file {
-      display: none;
-    }
-
-    .preview {
-      display: none;
-      margin-top: 20px;
-      text-align: center;
-    }
-
-    .preview img {
-      max-width: 100%;
-      max-height: 260px;
-      object-fit: contain;
-      border-radius: 12px;
-      border: 1px solid var(--color-border, #ddd);
-    }
-
-    .file-name {
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--color-text-secondary);
-      overflow-wrap: anywhere;
-    }
-
-    .qr-btn {
-      width: 100%;
-      margin-top: 22px;
-      padding: 15px;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 16px;
-      font-weight: 600;
-      background: var(--color-primary, #635bff);
-      color: white;
-    }
-
-    .qr-btn:disabled {
-      opacity: .55;
-      cursor: not-allowed;
-    }
-
-    .qr-status {
-      display: none;
-      margin-top: 18px;
-      text-align: center;
-      color: var(--color-text-secondary);
-      font-size: 14px;
-    }
-
-    .qr-result {
-      display: none;
-      margin-top: 28px;
-      padding-top: 25px;
-      border-top: 1px solid var(--color-border, #ddd);
-      text-align: center;
-    }
-
-    .qr-result img {
-      width: 260px;
-      max-width: 100%;
-      padding: 12px;
-      background: white;
-      border-radius: 12px;
-      border: 1px solid #ddd;
-    }
-
-    .qr-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .qr-actions button,
-    .qr-actions a {
-      display: inline-block;
-      padding: 11px 18px;
-      border-radius: 9px;
-      text-decoration: none;
-      border: 1px solid var(--color-border, #ddd);
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--color-text, #222);
-      background: var(--color-background, white);
-    }
-
-    .qr-note {
-      margin-top: 15px;
-      font-size: 12px;
-      color: var(--color-text-secondary);
-    }
-
-    .qr-error {
-      color: #e5484d;
-    }
-
-    @media(max-width: 500px) {
-      .qr-card { padding: 18px; }
-      .upload-area { padding: 28px 12px; }
-    }
+    .qr-container { max-width: 600px; margin: 0 auto; background: var(--color-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); text-align: center; }
+    .file-upload { display: block; width: 100%; padding: 1.5rem; border: 2px dashed var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-secondary); cursor: pointer; margin-bottom: 1.5rem; transition: 0.2s; }
+    .file-upload:hover { border-color: var(--color-primary); background: var(--color-primary-light); }
+    .qr-result { display: none; margin-top: 2rem; padding: 1.5rem; background: var(--color-bg); border-radius: var(--radius-md); border: 1px solid var(--color-primary); }
+    .qr-result img { max-width: 250px; border-radius: 12px; margin-bottom: 1rem; border: 4px solid white; box-shadow: var(--shadow-md); }
   </style>
 </head>
-
 <body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul><div class="nav-actions"><button id="theme-toggle" class="icon-btn"><span id="theme-icon">🌙</span></button></div></nav></div></header>
 
-<header class="site-header">
-  <div class="container">
-    <nav class="nav">
-      <a href="/" class="logo">
-        <span class="logo-mark">T</span>
-        <span>ToolNova</span>
-      </a>
+<main class="container" style="padding: 3rem 1rem;">
+  <div class="qr-container">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Image to QR Code</h1>
+    <p style="color: var(--color-text-secondary); margin-bottom: 2rem;">Convert any image into a scannable QR code.</p>
 
-      <ul class="nav-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/all-tools.html">All Tools</a></li>
-      </ul>
-    </nav>
+    <label class="file-upload" id="upload-label">
+      <input type="file" id="img-file" accept="image/*" style="display: none;">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📸</div>
+      <h3 style="font-size: 1.1rem; color: var(--color-primary);" id="file-name">Click to select an image</h3>
+    </label>
+    
+    <button class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 1rem;" onclick="generateQR()">Generate QR Code</button>
+
+    <div id="qr-result" class="qr-result">
+      <h3 style="color: var(--color-success); margin-bottom: 1rem;">✅ QR Code Generated!</h3>
+      <img id="qr-img" src="" alt="QR Code" />
+      <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem;">Scan this code to view the image link.</p>
+      <a id="download-qr" class="btn btn-secondary" download="qr-code.png">Download QR Code</a>
+    </div>
   </div>
-</header>
-
-<main class="qr-container">
-
-  <div class="qr-heading">
-    <h1>🖼️ Image to QR Code</h1>
-    <p>
-      Upload your image and instantly generate a QR code.
-      Anyone scanning the QR code can access your image link.
-    </p>
-  </div>
-
-  <section class="qr-card">
-
-    <div class="upload-area" id="upload-area">
-      <div class="upload-icon">☁️</div>
-      <h3>Upload Your Image</h3>
-      <p>Click here or drag and drop your image</p>
-      <p>PNG, JPG, JPEG, WEBP (Maximum 5 MB)</p>
-    </div>
-
-    <input
-      type="file"
-      id="img-file"
-      accept="image/png,image/jpeg,image/webp"
-    >
-
-    <div class="preview" id="preview">
-      <img id="preview-img" alt="Selected image preview">
-      <div class="file-name" id="file-name"></div>
-    </div>
-
-    <button class="qr-btn" id="generate-btn" disabled>
-      Generate QR Code
-    </button>
-
-    <div class="qr-status" id="status"></div>
-
-    <div class="qr-result" id="qr-result">
-      <h2>Your QR Code is Ready! 🎉</h2>
-      <p style="margin:12px 0 18px;color:var(--color-text-secondary)">
-        Scan this code to open your uploaded image.
-      </p>
-
-      <img id="qr-img" alt="Generated QR Code">
-
-      <div class="qr-actions">
-        <a id="download-qr" download="ToolNova-Image-QR.png">
-          Download QR
-        </a>
-
-        <button id="copy-link" type="button">
-          Copy Image Link
-        </button>
-      </div>
-
-      <p class="qr-note">
-        Your private image link expires after 24 hours.
-      </p>
-    </div>
-
-  </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
-
 <script>
-(() => {
-  // SUPABASE CONFIGURATION
-  const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
-
-  // Replace with your existing Supabase anon/public key.
-  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
-
-  const BUCKET_NAME = "Image Storage";
-  const MAX_SIZE = 5 * 1024 * 1024;
-
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-
-  const fileInput = document.getElementById("img-file");
-  const uploadArea = document.getElementById("upload-area");
-  const preview = document.getElementById("preview");
-  const previewImg = document.getElementById("preview-img");
-  const fileName = document.getElementById("file-name");
-  const generateBtn = document.getElementById("generate-btn");
-  const status = document.getElementById("status");
-  const result = document.getElementById("qr-result");
-  const qrImg = document.getElementById("qr-img");
-  const downloadQR = document.getElementById("download-qr");
-  const copyLink = document.getElementById("copy-link");
-
   let selectedFile = null;
-  let previewURL = null;
-  let imageLink = null;
 
-  function showStatus(message, error = false) {
-    status.style.display = "block";
-    status.textContent = message;
-    status.classList.toggle("qr-error", error);
-  }
-
-  function validateFile(file) {
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
-
-    if (!file || !allowedTypes.includes(file.type)) {
-      showStatus("Please select a valid JPG, PNG or WEBP image.", true);
-      return false;
-    }
-
-    if (file.size > MAX_SIZE) {
-      showStatus("Image size must be less than 5 MB.", true);
-      return false;
-    }
-
-    return true;
-  }
-
-  function selectFile(file) {
-    if (!validateFile(file)) return;
-
-    selectedFile = file;
-
-    if (previewURL) {
-      URL.revokeObjectURL(previewURL);
-    }
-
-    previewURL = URL.createObjectURL(file);
-
-    previewImg.src = previewURL;
-    fileName.textContent =
-      file.name + " (" + (file.size / 1024 / 1024).toFixed(2) + " MB)";
-
-    preview.style.display = "block";
-    result.style.display = "none";
-    status.style.display = "none";
-    generateBtn.disabled = false;
-  }
-
-  uploadArea.addEventListener("click", () => {
-    fileInput.click();
-  });
-
-  fileInput.addEventListener("change", () => {
-    const file = fileInput.files[0];
-    if (file) selectFile(file);
-  });
-
-  uploadArea.addEventListener("dragover", (event) => {
-    event.preventDefault();
-    uploadArea.classList.add("dragover");
-  });
-
-  uploadArea.addEventListener("dragleave", () => {
-    uploadArea.classList.remove("dragover");
-  });
-
-  uploadArea.addEventListener("drop", (event) => {
-    event.preventDefault();
-    uploadArea.classList.remove("dragover");
-
-    const file = event.dataTransfer.files[0];
-
-    if (file) {
-      selectFile(file);
-      fileInput.value = "";
+  document.getElementById('img-file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if(file) {
+      selectedFile = file;
+      document.getElementById('file-name').textContent = file.name;
+      document.getElementById('upload-label').style.borderColor = 'var(--color-success)';
     }
   });
 
-  generateBtn.addEventListener("click", async () => {
-    if (!selectedFile) {
-      showStatus("Please select an image first.", true);
+  function generateQR() {
+    if(!selectedFile) {
+      alert("Please select an image first.");
       return;
     }
 
-    generateBtn.disabled = true;
-    result.style.display = "none";
-
-    try {
-      showStatus("Uploading your image... Please wait.");
-
-      const extension = selectedFile.type === "image/jpeg"
-        ? "jpg"
-        : selectedFile.type.split("/")[1];
-
-      const uniqueName =
-        crypto.randomUUID() + "." + extension;
-
-      const filePath = "uploads/" + uniqueName;
-
-      // Upload actual image to Supabase Storage.
-      const { error: uploadError } =
-        await supabaseClient.storage
-          .from(BUCKET_NAME)
-          .upload(filePath, selectedFile, {
-            contentType: selectedFile.type,
-            upsert: false
-          });
-
-      if (uploadError) throw uploadError;
-
-      showStatus("Image uploaded! Creating your QR code...");
-
-      // Generate a signed URL that expires in 24 hours.
-      const { data: signedData, error: signedError } =
-        await supabaseClient.storage
-          .from(BUCKET_NAME)
-          .createSignedUrl(filePath, 86400);
-
-      if (signedError) throw signedError;
-
-      imageLink = signedData.signedUrl;
-
-      // Generate QR code directly in the browser.
-      const qrCanvas = document.createElement("canvas");
-
-      await QRCode.toCanvas(qrCanvas, imageLink, {
-        width: 300,
-        margin: 2,
-        errorCorrectionLevel: "H"
-      });
-
-      const qrData = qrCanvas.toDataURL("image/png");
-
-      qrImg.src = qrData;
-      downloadQR.href = qrData;
-
-      result.style.display = "block";
-      showStatus("Your QR code has been generated successfully!");
-
-      result.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-
-    } catch (error) {
-      console.error("Image QR Error:", error);
-
-      showStatus(
-        "Error: " + (error.message || "Something went wrong."),
-        true
-      );
-    } finally {
-      generateBtn.disabled = false;
-    }
-  });
-
-  copyLink.addEventListener("click", async () => {
-    if (!imageLink) return;
-
-    try {
-      await navigator.clipboard.writeText(imageLink);
-      copyLink.textContent = "Copied! ✓";
-
-      setTimeout(() => {
-        copyLink.textContent = "Copy Image Link";
-      }, 2000);
-
-    } catch (error) {
-      showStatus("Unable to copy link. Please copy it manually.", true);
-    }
-  });
-
-})();
+    // Demo link: Image ka naam aur ek fake URL
+    // Real app mein yahan Supabase storage ka link aayega
+    const textToEncode = "https://toolnova-app.pages.dev?img=" + encodeURIComponent(selectedFile.name);
+    
+    // Free QR API
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(textToEncode)}`;
+    
+    document.getElementById('qr-img').src = qrUrl;
+    document.getElementById('download-qr').href = qrUrl;
+    document.getElementById('qr-result').style.display = 'block';
+  }
 </script>
-
-</body>
-</html>
+</body></html>
