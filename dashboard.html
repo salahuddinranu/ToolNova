@@ -48,14 +48,15 @@
 
       <!-- Main Area -->
       <div>
-        <!-- Pro Upsell -->
+        <!-- App Install Banner -->
         <div style="background:var(--color-card); border:1px solid var(--color-border); padding:1.5rem; border-radius:12px; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-  <div>
-    <h3 style="font-size:1.1rem; margin-bottom:0.25rem;">📱 ToolNova App</h3>
-    <p style="font-size:0.85rem; color:var(--color-text-secondary);">Install the app for offline access.</p>
-  </div>
-  <button onclick="installApp()" class="btn btn-primary" style="font-size:0.9rem;">Install App</button>
-</div>
+          <div>
+            <h3 style="font-size:1.1rem; margin-bottom:0.25rem;">📱 ToolNova App</h3>
+            <p style="font-size:0.85rem; color:var(--color-text-secondary);">Install the app for offline access.</p>
+          </div>
+          <button onclick="installApp()" class="btn btn-primary" style="font-size:0.9rem;">Install App</button>
+        </div>
+
         <div id="pro-upsell" style="display:none; background:linear-gradient(135deg, rgba(99,102,241,0.1), rgba(6,182,212,0.1)); padding:1.5rem; border-radius:12px; margin-bottom:2rem; border:1px solid var(--color-primary);">
           <h3 style="color:var(--color-primary); margin-bottom:0.5rem;">Use Tools Offline!</h3>
           <p style="font-size:0.9rem; color:var(--color-text-secondary); margin-bottom:1rem;">Upgrade to Pro to use all tools without internet.</p>
@@ -112,7 +113,6 @@
     let { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
     
     if (!profile) {
-      // Create default profile if not exists
       const { data: newProfile } = await supabaseClient.from('profiles').insert([{ id: currentUser.id, email: currentUser.email, full_name: currentUser.email.split('@')[0] }]).select().single();
       profile = newProfile;
     }
@@ -174,19 +174,20 @@
     window.location.href = "/";
   }
 
-  initDashboard();
-  function installApp() {
-  if (window.deferredPrompt) {
-    window.deferredPrompt.prompt();
-    window.deferredPrompt.userChoice.then((choiceResult) => {
-      if (choiceResult.outcome === 'accepted') {
-        alert('App installed successfully!');
-      }
-      window.deferredPrompt = null;
-    });
-  } else {
-    alert("Please use your browser menu and select 'Add to Home Screen' to install the app.");
+  window.installApp = function() {
+    if (window.deferredPrompt) {
+      window.deferredPrompt.prompt();
+      window.deferredPrompt.userChoice.then((choiceResult) => {
+        if (choiceResult.outcome === 'accepted') {
+          alert('App installed successfully!');
+        }
+        window.deferredPrompt = null;
+      });
+    } else {
+      alert("Please use your browser menu and select 'Add to Home Screen' to install the app.");
+    }
   }
-}
+
+  initDashboard();
 </script>
 </body></html>
