@@ -87,7 +87,9 @@
 <script src="/assets/js/tools-registry.js"></script>
 <script src="/assets/js/app.js"></script>
 <script src="/assets/js/icons.js"></script>
+
 <script>
+  // 1. Page Load Logic
   window.addEventListener('DOMContentLoaded', function () {
     const grid = document.getElementById('tools-grid');
     const filterBar = document.getElementById('filter-bar');
@@ -143,7 +145,6 @@
 
       filtered.forEach(t => {
         let href = '/all-tools.html';
-        
         if (t.status === 'ready') {
             href = '/tools/' + t.category + '/' + t.id + '.html'; 
         }
@@ -188,10 +189,8 @@
 
     renderTools();
   });
-</script>
 
-<!-- Auth Check -->
-<script>
+  // 2. Auth Check (Isay alag script mein rakha hai taake conflict na ho)
   const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -217,6 +216,6 @@
     }
   });
 </script>
-  <script src="/assets/js/auto-links.js"></script>
+<script src="/assets/js/auto-links.js"></script>
 </body>
 </html>
