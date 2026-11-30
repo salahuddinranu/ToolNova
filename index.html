@@ -419,5 +419,35 @@
     }
   });
 </script>
+  <script>
+  // PWA Install Logic
+  let deferredPrompt;
+  const pwaBanner = document.getElementById('pwa-banner');
+  const installBtn = document.getElementById('install-btn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Agar mobile par hai to banner dikhao
+    if(window.innerWidth <= 768) {
+      pwaBanner.style.display = 'flex';
+    }
+  });
+
+  if(installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          pwaBanner.style.display = 'none';
+        }
+        deferredPrompt = null;
+      } else {
+        alert("App install karne ke liye browser menu (3 dots) se 'Add to Home Screen' par click karein.");
+      }
+    });
+  }
+</script>
 </body>
 </html>
