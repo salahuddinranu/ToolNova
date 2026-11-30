@@ -6,7 +6,9 @@ const CATEGORIES = [
   { id: 'text', name: 'Text Tools', icon: '📝' },
   { id: 'developer', name: 'Developer Tools', icon: '💻' },
   { id: 'calculator', name: 'Calculators', icon: '🧮' },
-  { id: 'security', name: 'Security Tools', icon: '🔐' }
+  { id: 'security', name: 'Security Tools', icon: '🔐' },
+  { id: 'seo', name: 'SEO Tools', icon: '🌐' },          // Naya Add Kiya
+  { id: 'design', name: 'Design Tools', icon: '🎨' }      // Naya Add Kiya
 ];
 
 const TOOLS = [
@@ -27,18 +29,11 @@ const TOOLS = [
   { id: 'bg-remover', name: 'Background Remover', category: 'image', description: 'Remove background using AI.', icon: '✂️', tags: ['bg', 'remove'], type: 'client', status: 'ready' },
   { id: 'image-flipper', name: 'Image Flipper', category: 'image', description: 'Flip images horizontally or vertically.', icon: '🔄', tags: ['flip', 'mirror'], type: 'client', status: 'ready' },
   { id: 'grayscale-converter', name: 'Grayscale Converter', category: 'image', description: 'Convert image to black and white.', icon: '⬛', tags: ['b&w', 'grayscale'], type: 'client', status: 'ready' },
-{ id: 'image-to-base64', name: 'Image to Base64', category: 'image', description: 'Convert images to Base64.', icon: '🖼️', tags: ['image', 'base64'], type: 'client', status: 'ready' },
- { id: 'image-to-qr', name: 'Image to QR', category: 'image', description: 'Convert images to QR codes.', icon: '📱', tags: ['image', 'qr'], type: 'client', status: 'ready' },
-  {
-  id: 'image-to-qr',
-  name: 'Image to QR Code',
-  category: 'qr',
-  description: 'Upload an image and generate a shareable QR code.',
-  icon: '🖼️',
-  tags: ['image', 'qr', 'upload'],
-  type: 'client',
-  status: 'ready'
-},
+  { id: 'image-to-base64', name: 'Image to Base64', category: 'image', description: 'Convert images to Base64.', icon: '🖼️', tags: ['image', 'base64'], type: 'client', status: 'ready' },
+  
+  // Duplicate Image to QR hata diya, sirf yeh ek rakha hai
+  { id: 'image-to-qr', name: 'Image to QR Code', category: 'image', description: 'Upload an image and generate a shareable QR code.', icon: '📱', tags: ['image', 'qr', 'upload'], type: 'client', status: 'ready' },
+
   // ================= VIDEO TOOLS =================
   { id: 'youtube-video-downloader', name: 'YouTube Video Downloader', category: 'video', description: 'Download YouTube videos in MP4 or MP3.', icon: '📥', tags: ['youtube', 'download', 'video', 'mp3', 'mp4'], type: 'server', status: 'ready' },
   { id: 'youtube-thumbnail', name: 'YouTube Thumbnail', category: 'image', description: 'Download YouTube video thumbnails.', icon: '📺', tags: ['youtube', 'thumbnail'], type: 'client', status: 'ready' },
@@ -54,10 +49,11 @@ const TOOLS = [
   { id: 'text-repeater', name: 'Text Repeater', category: 'text', description: 'Repeat any text multiple times.', icon: '🔁', tags: ['repeat'], type: 'client', status: 'ready' },
   { id: 'text-to-morse', name: 'Text to Morse', category: 'text', description: 'Convert text to Morse code.', icon: '📡', tags: ['morse'], type: 'client', status: 'ready' },
   { id: 'binary-to-text', name: 'Binary to Text', category: 'text', description: 'Convert binary to readable text.', icon: '🔤', tags: ['binary'], type: 'client', status: 'ready' },
-   { id: 'text-to-speech', name: 'Text to Speech', category: 'text', description: 'Convert Text to Speech.', icon: '🔤', tags: ['binary'], type: 'client', status: 'ready' },
+  { id: 'text-to-speech', name: 'Text to Speech', category: 'text', description: 'Convert Text to Speech.', icon: '🔊', tags: ['speech', 'audio'], type: 'client', status: 'ready' },
   { id: 'html-entity-converter', name: 'HTML Entity Converter', category: 'text', description: 'Encode/decode HTML entities.', icon: '🏷️', tags: ['html'], type: 'client', status: 'ready' },
-{ id: 'random-word-generator', name: 'Random Word Generator', category: 'text', description: 'Generate random words.', icon: '🔀', tags: ['random', 'words'], type: 'client', status: 'ready' },
- { id: 'robots-generator', name: 'Robots.txt Generator', category: 'seo', description: 'Generate robots.txt files for search engine crawlers.', icon: '🤖', tags: ['seo', 'robots.txt', 'crawler'], type: 'client', status: 'ready' },
+  { id: 'random-word-generator', name: 'Random Word Generator', category: 'text', description: 'Generate random words.', icon: '🔀', tags: ['random', 'words'], type: 'client', status: 'ready' },
+  { id: 'robots-generator', name: 'Robots.txt Generator', category: 'seo', description: 'Generate robots.txt files for search engine crawlers.', icon: '🤖', tags: ['seo', 'robots.txt', 'crawler'], type: 'client', status: 'ready' },
+
   // ================= DEVELOPER TOOLS =================
   { id: 'json-formatter', name: 'JSON Formatter', category: 'developer', description: 'Format and beautify JSON.', icon: '{ }', tags: ['json'], type: 'client', status: 'ready' },
   { id: 'base64-encoder', name: 'Base64 Encoder', category: 'developer', description: 'Encode text to Base64.', icon: '🔐', tags: ['encode'], type: 'client', status: 'ready' },
@@ -75,8 +71,11 @@ const TOOLS = [
   { id: 'data-uri-generator', name: 'Data URI Generator', category: 'developer', description: 'Convert files to Base64 links.', icon: '🔗', tags: ['base64', 'uri'], type: 'client', status: 'ready' },
   { id: 'csv-to-json', name: 'CSV to JSON', category: 'developer', description: 'Convert CSV to JSON.', icon: '{ }', tags: ['csv', 'json'], type: 'client', status: 'ready' },
   { id: 'json-to-csv', name: 'JSON to CSV', category: 'developer', description: 'Convert JSON to CSV.', icon: '📊', tags: ['csv', 'json'], type: 'client', status: 'ready' },
-{ id: 'jwt-decoder', name: 'JWT Decoder', category: 'developer', description: 'Decode JWT tokens to show payload.', icon: '🔗', tags: ['url'], type: 'client', status: 'ready' },
-   { id: 'csv-viewe', name: 'CSV Viewer', category: 'developer', description: 'CSV Viewer.', icon: '📊', tags: ['CSV'], type: 'client', status: 'ready' },
+  { id: 'jwt-decoder', name: 'JWT Decoder', category: 'developer', description: 'Decode JWT tokens to show payload.', icon: '🔗', tags: ['jwt', 'security'], type: 'client', status: 'ready' },
+  
+  // Typo theek kiya (csv-viewe se csv-viewer)
+  { id: 'csv-viewer', name: 'CSV Viewer', category: 'developer', description: 'View CSV files in a table format.', icon: '📊', tags: ['csv', 'view'], type: 'client', status: 'ready' },
+
   // ================= CALCULATORS =================
   { id: 'percentage-calculator', name: 'Percentage Calculator', category: 'calculator', description: 'Calculate percentages.', icon: '%', tags: ['percent'], type: 'client', status: 'ready' },
   { id: 'average-calculator', name: 'Average Calculator', category: 'calculator', description: 'Calculate the mean of numbers.', icon: '📊', tags: ['average', 'mean'], type: 'client', status: 'ready' },
@@ -88,19 +87,23 @@ const TOOLS = [
   { id: 'cgpa-calculator', name: 'CGPA Calculator', category: 'calculator', description: 'Calculate your GPA/CGPA.', icon: '🎓', tags: ['gpa'], type: 'client', status: 'ready' },
   { id: 'compound-interest-calculator', name: 'Compound Interest', category: 'calculator', description: 'Calculate compound interest.', icon: '📈', tags: ['finance'], type: 'client', status: 'ready' },
   { id: 'loan-calculator', name: 'Loan Payment Estimator', category: 'calculator', description: 'Calculate loan payments.', icon: '🏦', tags: ['loan'], type: 'client', status: 'ready' },
-{ id: 'bmi-calculator', name: 'BMI Calculator', category: 'calculator', description: 'Calculate BMI.', icon: 'activity', tags: ['bmi'], type: 'client', status: 'ready' },
+  { id: 'bmi-calculator', name: 'BMI Calculator', category: 'calculator', description: 'Calculate BMI.', icon: '⚖️', tags: ['bmi', 'health'], type: 'client', status: 'ready' },
+  { id: 'weight-converter', name: 'Weight Converter', category: 'calculator', description: 'Convert KG, LB, OZ.', icon: '⚖️', tags: ['weight', 'kg', 'lb'], type: 'client', status: 'ready' },
+
   // ================= SECURITY =================
   { id: 'password-generator', name: 'Password Generator', category: 'security', description: 'Generate strong passwords.', icon: '🔑', tags: ['secure'], type: 'client', status: 'ready' },
   { id: 'hash-generator', name: 'Hash Generator', category: 'security', description: 'Generate SHA hashes.', icon: '#️⃣', tags: ['sha256'], type: 'client', status: 'ready' },
-{ id: 'file-hash', name: 'File Hash', category: 'security', description: 'Generate file hashes.', icon: '#️⃣', tags: ['sha256', 'file-hash'], type: 'client', status: 'ready' }, 
-{ id: 'random-name-generator', name: 'Random Name Generator', category: 'security', description: 'Generate random names.', icon: '👤', tags: ['name'], type: 'client', status: 'ready' },
+  { id: 'file-hash', name: 'File Hash', category: 'security', description: 'Generate file hashes.', icon: '#️⃣', tags: ['sha256', 'file-hash'], type: 'client', status: 'ready' }, 
+  { id: 'random-name-generator', name: 'Random Name Generator', category: 'security', description: 'Generate random names.', icon: '👤', tags: ['name'], type: 'client', status: 'ready' },
   { id: 'random-number-generator', name: 'Random Number', category: 'security', description: 'Generate random numbers.', icon: '🎲', tags: ['random'], type: 'client', status: 'ready' },
   { id: 'qr-code-generator', name: 'QR Code Generator', category: 'security', description: 'Generate QR codes.', icon: '📱', tags: ['qr'], type: 'client', status: 'ready' },
   { id: 'dice-roller', name: 'Dice Roller', category: 'security', description: 'Roll virtual dice.', icon: '🎲', tags: ['dice', 'game'], type: 'client', status: 'ready' },
   { id: 'random-color-generator', name: 'Random Color Generator', category: 'security', description: 'Generate random colors.', icon: '🌈', tags: ['random', 'color'], type: 'client', status: 'ready' },
   { id: 'random-string-generator', name: 'Random String Generator', category: 'security', description: 'Generate random strings.', icon: '🔤', tags: ['random'], type: 'client', status: 'ready' },
-// ================= DESIGN TOOLS =================
+
+  // ================= DESIGN TOOLS =================
   { id: 'color-palette', name: 'Color Palette', category: 'design', description: 'Generate beautiful color palettes for your designs.', icon: '🎨', tags: ['colors', 'palette', 'design'], type: 'client', status: 'ready' },
+
   // ================= AI TOOLS =================
   { id: 'ai-summarizer', name: 'AI Summarizer', category: 'ai', description: 'Summarize long text.', icon: '📄', tags: ['ai'], type: 'ai', status: 'ready' }
 ];
