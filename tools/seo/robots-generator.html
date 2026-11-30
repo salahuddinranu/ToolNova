@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Robots.txt Generator — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;">
+  <h1>Robots.txt Generator</h1>
+  <label>Allow all:</label>
+  <input type="checkbox" id="allow-all" checked onchange="gen()"><br><br>
+  <label>Sitemap URL:</label>
+  <input type="text" id="sitemap" placeholder="https://example.com/sitemap.xml" style="width:100%;padding:0.8rem;margin-bottom:1rem;border-radius:8px;border:1px solid var(--color-border);" oninput="gen()">
+  <textarea id="output" readonly style="width:100%;height:100px;padding:1rem;border-radius:8px;border:1px solid var(--color-border);background:var(--color-bg-secondary);"></textarea>
+</main>
+<script>
+  function gen() {
+    const allow = document.getElementById('allow-all').checked;
+    const sitemap = document.getElementById('sitemap').value;
+    let txt = allow ? "User-agent: *\nAllow: /\n" : "User-agent: *\nDisallow: /\n";
+    if(sitemap) txt += `\nSitemap: ${sitemap}`;
+    document.getElementById('output').value = txt;
+  }
+  gen();
+</script>
+</body></html>
