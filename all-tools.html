@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>All Tools — ToolNova</title>
-  <meta name="description" content="Browse all free online tools on ToolNova: PDF, image, text, developer, calculator, security and AI tools." />
+  <meta name="description" content="Browse all free online tools on ToolNova." />
   <link rel="stylesheet" href="/assets/css/style.css" />
   <script src="/assets/js/theme.js"></script>
   <style>
@@ -67,10 +66,6 @@
     <button class="filter-btn active" data-category="all">All</button>
   </div>
   
-  <div class="ad-container" style="min-height: 90px; background: var(--color-bg-tertiary); border: 1px dashed var(--color-border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); font-size: 0.8rem; margin-bottom: 1.5rem;">
-    Advertisement Space
-  </div> 
-
   <div class="tool-grid" id="tools-grid" style="margin-bottom:4rem;">
     <!-- Tools will load here -->
   </div>
@@ -190,7 +185,7 @@
     renderTools();
   });
 
-  // 2. Auth Check (Isay alag script mein rakha hai taake conflict na ho)
+  // 2. Auth Check
   const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -216,6 +211,5 @@
     }
   });
 </script>
-<script src="/assets/js/auto-links.js"></script>
 </body>
 </html>
