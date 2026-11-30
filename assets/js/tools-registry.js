@@ -98,7 +98,8 @@ const TOOLS = [
   { id: 'dice-roller', name: 'Dice Roller', category: 'security', description: 'Roll virtual dice.', icon: '🎲', tags: ['dice', 'game'], type: 'client', status: 'ready' },
   { id: 'random-color-generator', name: 'Random Color Generator', category: 'security', description: 'Generate random colors.', icon: '🌈', tags: ['random', 'color'], type: 'client', status: 'ready' },
   { id: 'random-string-generator', name: 'Random String Generator', category: 'security', description: 'Generate random strings.', icon: '🔤', tags: ['random'], type: 'client', status: 'ready' },
-
+// ================= DESIGN TOOLS =================
+  { id: 'color-palette', name: 'Color Palette', category: 'design', description: 'Generate beautiful color palettes for your designs.', icon: '🎨', tags: ['colors', 'palette', 'design'], type: 'client', status: 'ready' },
   // ================= AI TOOLS =================
   { id: 'ai-summarizer', name: 'AI Summarizer', category: 'ai', description: 'Summarize long text.', icon: '📄', tags: ['ai'], type: 'ai', status: 'ready' }
 ];
