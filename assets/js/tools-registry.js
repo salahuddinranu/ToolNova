@@ -27,8 +27,8 @@ const TOOLS = [
   { id: 'bg-remover', name: 'Background Remover', category: 'image', description: 'Remove background using AI.', icon: '✂️', tags: ['bg', 'remove'], type: 'client', status: 'ready' },
   { id: 'image-flipper', name: 'Image Flipper', category: 'image', description: 'Flip images horizontally or vertically.', icon: '🔄', tags: ['flip', 'mirror'], type: 'client', status: 'ready' },
   { id: 'grayscale-converter', name: 'Grayscale Converter', category: 'image', description: 'Convert image to black and white.', icon: '⬛', tags: ['b&w', 'grayscale'], type: 'client', status: 'ready' },
-{ id: 'image-to-base64', name: 'Image to Base64', category: 'image', description: 'Convert images to Base64.', icon: 'image', tags: ['image', 'base64'], type: 'client', status: 'ready' },
- { id: 'image-to-qr', name: 'Image to QR', category: 'image', description: 'Convert images to QR codes.', icon: 'qr-code', tags: ['image', 'qr'], type: 'client', status: 'ready' },
+{ id: 'image-to-base64', name: 'Image to Base64', category: 'image', description: 'Convert images to Base64.', icon: '🖼️', tags: ['image', 'base64'], type: 'client', status: 'ready' },
+ { id: 'image-to-qr', name: 'Image to QR', category: 'image', description: 'Convert images to QR codes.', icon: '📱', tags: ['image', 'qr'], type: 'client', status: 'ready' },
   {
   id: 'image-to-qr',
   name: 'Image to QR Code',
