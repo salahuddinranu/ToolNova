@@ -1,9 +1,10 @@
-const CACHE_NAME = 'toolnova-v7'; // Version change kiya taake naya code apply ho
+const CACHE_NAME = 'toolnova-v8'; // Version v8 kar diya hai taake browser purana cache foran delete kare
 
 const urlsToCache = [
   '/',
   '/index.html',
   '/all-tools.html',
+  '/manifest.json', // <--- YEH MISSING THA, ISSE 503 ERROR AA RAHA THA
   '/assets/css/style.css',
   '/assets/js/app.js',
   '/assets/js/theme.js',
@@ -34,12 +35,11 @@ self.addEventListener('activate', event => {
 
 // 3. Fetch: Network first, Cache fallback
 self.addEventListener('fetch', event => {
-  // Sirf GET requests handle karein
   if (event.request.method !== 'GET') return;
 
   event.respondWith(
     fetch(event.request).then(response => {
-      // Agar response redirect hai, toh directly return kar do (cache mein save mat karo)
+      // Redirect response ko cache mat karo
       if (response.redirected) {
         return response;
       }
@@ -50,12 +50,12 @@ self.addEventListener('fetch', event => {
         return response;
       });
     }).catch(() => {
-      // Agar internet nahi hai, toh cache se dikhao
+      // Offline mode: Cache se dikhao
       return caches.match(event.request).then(cachedResponse => {
         if (cachedResponse) {
           return cachedResponse;
         }
-        // Cache mein bhi nahi hai
+        // Agar cache mein bhi nahi hai, toh 503 (Offline) response do
         return new Response("Offline. Please check your internet connection.", {
           status: 503,
           statusText: "Offline",
