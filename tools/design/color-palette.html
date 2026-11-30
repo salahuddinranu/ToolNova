@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Color Palette — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:700px;padding:3rem 1rem;text-align:center;">
+  <h1>Color Palette Extractor</h1>
+  <input type="file" id="img-file" accept="image/*" style="margin-bottom:1rem;"><br>
+  <canvas id="canvas" style="display:none;"></canvas>
+  <div id="palette" style="display:flex; gap:1rem; justify-content:center; margin-top:2rem; flex-wrap:wrap;"></div>
+</main>
+<script>
+  document.getElementById('img-file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.getElementById('canvas');
+        canvas.width = img.width; canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const colors = [];
+        for(let i=0; i<5; i++) {
+          const x = Math.floor(Math.random() * img.width);
+          const y = Math.floor(Math.random() * img.height);
+          const pixel = ctx.getImageData(x, y, 1, 1).data;
+          const hex = `#${((1 << 24) + (pixel[0] << 16) + (pixel[1] << 8) + pixel[2]).toString(16).slice(1)}`;
+          colors.push(hex);
+        }
+        document.getElementById('palette').innerHTML = colors.map(c => 
+          `<div style="width:60px; height:60px; background:${c}; border-radius:50%; border:2px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.2);" title="${c}"></div>`
+        ).join('');
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
+</body></html>
