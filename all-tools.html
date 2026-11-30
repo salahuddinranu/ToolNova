@@ -4,607 +4,503 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explore free online tools on ToolNova. PDF, image, AI, text, developer and calculator tools in one place.">
-  <meta name="theme-color" content="#0f172a">
-  <title>All Tools - ToolNova</title>
+  <title>All Tools — ToolNova</title>
+  <meta name="description" content="Explore all free PDF, Image, AI, Design, SEO, Developer and other tools on ToolNova.">
 
   <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
+    .tools-hero {
+      padding: 3.5rem 0 2.5rem;
+      text-align: center;
+      background: var(--color-bg-secondary);
     }
-
-    .tn-container {
-      width: min(1200px, 94%);
-      margin: 0 auto;
+    .tools-hero h1 {
+      font-size: clamp(2rem,5vw,3.2rem);
+      margin-bottom: .8rem;
     }
-
-    .tn-header {
-      position: relative;
-      z-index: 10;
-      border-bottom: 1px solid #e5e7eb;
-      background: var(--bg, #fff);
+    .tools-hero p {
+      color: var(--color-text-secondary);
+      max-width: 650px;
+      margin: auto;
+      line-height: 1.7;
     }
-
-    .tn-nav {
-      min-height: 68px;
+    .tools-search {
+      max-width: 650px;
+      margin: 1.8rem auto 0;
+    }
+    .tools-main {
+      padding: 3rem 0 4rem;
+    }
+    .tools-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      justify-content: center;
+      margin: 1.5rem 0 2rem;
+    }
+    .filter-btn {
+      padding: .6rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-tertiary);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      font: inherit;
+      font-size: .88rem;
+      transition: .2s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill,minmax(min(100%,245px),1fr));
+      gap: 1.2rem;
+    }
+    .tools-grid .tool-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 195px;
+      text-decoration: none;
+      transition: transform .2s,box-shadow .2s;
+    }
+    .tools-grid a.tool-card:hover {
+      transform: translateY(-4px);
+    }
+    .tools-grid .tool-card h3 {
+      margin: .8rem 0 .5rem;
+    }
+    .tools-grid .tool-card p {
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+      flex: 1;
+    }
+    .tools-grid .tool-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-    }
-
-    .tn-logo {
-      font-size: 25px;
-      font-weight: 800;
-      text-decoration: none;
-      color: var(--text, #111827);
-    }
-
-    .tn-nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-
-    .tn-nav-links a {
-      color: var(--text, #374151);
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    .tn-nav-links a:hover {
-      color: #6366f1;
-    }
-
-    .tn-menu-btn {
-      display: none;
-      border: 0;
-      background: transparent;
-      font-size: 25px;
-      cursor: pointer;
-      color: inherit;
-    }
-
-    .tn-main {
-      min-height: 65vh;
-      padding: 45px 0 70px;
-    }
-
-    .tn-heading {
-      text-align: center;
-      margin-bottom: 30px;
-    }
-
-    .tn-heading h1 {
-      font-size: clamp(30px, 5vw, 44px);
-      margin: 0 0 12px;
-      color: var(--text, #111827);
-    }
-
-    .tn-heading p {
-      color: var(--muted, #64748b);
-      margin: 0;
-      line-height: 1.6;
-    }
-
-    .tn-search-wrap {
-      max-width: 650px;
-      margin: 25px auto;
-    }
-
-    #search-input {
-      width: 100%;
-      padding: 15px 18px;
-      border: 1px solid #d1d5db;
-      border-radius: 12px;
-      font-size: 16px;
-      background: var(--card, #fff);
-      color: var(--text, #111827);
-      outline: none;
-    }
-
-    #search-input:focus {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px #6366f122;
-    }
-
-    #filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin: 25px 0;
-    }
-
-    .tn-filter {
-      border: 1px solid #d1d5db;
-      background: var(--card, #fff);
-      color: var(--text, #374151);
-      border-radius: 30px;
-      padding: 9px 16px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .tn-filter.active {
-      background: #4f46e5;
-      border-color: #4f46e5;
-      color: white;
-    }
-
-    .tn-count {
-      text-align: center;
-      color: var(--muted, #64748b);
-      margin: 20px 0;
-      font-size: 14px;
-    }
-
-    #tools-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 18px;
-    }
-
-    .tn-tool-card {
-      display: flex;
-      flex-direction: column;
-      min-height: 175px;
-      padding: 20px;
-      border: 1px solid var(--border, #e5e7eb);
-      border-radius: 15px;
-      background: var(--card, #fff);
-      color: var(--text, #111827);
-      text-decoration: none;
-      transition: transform .2s, box-shadow .2s;
-    }
-
-    .tn-tool-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 25px #00000012;
-    }
-
-    .tn-tool-icon {
-      font-size: 28px;
-      margin-bottom: 12px;
-    }
-
-    .tn-tool-card h3 {
-      font-size: 17px;
-      margin: 0 0 9px;
-    }
-
-    .tn-tool-card p {
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--muted, #64748b);
-      margin: 0 0 15px;
-    }
-
-    .tn-open {
+      gap: .5rem;
       margin-top: auto;
-      color: #6366f1;
-      font-weight: 700;
-      font-size: 13px;
     }
-
-    .tn-message {
-      grid-column: 1 / -1;
+    .tool-category {
+      font-size: .78rem;
+      color: var(--color-text-muted);
+      text-transform: capitalize;
+    }
+    .tools-empty {
+      display: none;
       text-align: center;
-      padding: 35px 15px;
-      color: var(--muted, #64748b);
+      padding: 3rem 1rem;
+      color: var(--color-text-secondary);
     }
-
-    .tn-footer {
-      border-top: 1px solid #e5e7eb;
-      padding: 22px 0;
-      text-align: center;
-      color: var(--muted, #64748b);
-      font-size: 13px;
+    .tools-count {
+      color: var(--color-text-secondary);
+      margin-bottom: 1rem;
     }
-
-    @media(max-width: 700px) {
-      .tn-menu-btn { display: block; }
-
-      .tn-nav-links {
-        display: none;
-        position: absolute;
-        top: 68px;
-        left: 0;
-        right: 0;
-        padding: 20px;
-        background: var(--bg, #fff);
-        border-bottom: 1px solid #e5e7eb;
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .tn-nav-links.open { display: flex; }
-
-      #tools-grid {
-        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-        gap: 12px;
-      }
-
-      .tn-tool-card { padding: 15px; }
+    @media(max-width:600px) {
+      .tools-hero { padding: 2.5rem 0; }
+      .tools-main { padding: 2rem 0; }
+      .tools-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 
 <body>
 
-<header class="tn-header">
-  <div class="tn-container tn-nav">
+<header class="site-header">
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="logo">
+        <span class="logo-mark">T</span>
+        <span>ToolNova</span>
+      </a>
 
-    <a href="/" class="tn-logo">ToolNova</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/all-tools.html" class="active">All Tools</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li id="nav-auth-link">
+          <a href="/login.html" style="color:var(--color-primary)">Log In</a>
+        </li>
+      </ul>
 
-    <button type="button" class="tn-menu-btn"
-      id="mobile-menu-btn" aria-label="Open menu">☰</button>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button">
+          <span id="theme-icon">🌙</span>
+        </button>
 
-    <nav class="tn-nav-links" id="mobile-menu">
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="mobile-menu">
       <a href="/">Home</a>
       <a href="/all-tools.html">All Tools</a>
       <a href="/about.html">About</a>
       <a href="/contact.html">Contact</a>
-      <a href="/login.html" id="nav-auth-link">Log In</a>
-      <button type="button" id="theme-toggle"
-        aria-label="Toggle theme">🌙</button>
-    </nav>
-
+      <a href="/login.html" id="mobile-login-link">Log In</a>
+    </div>
   </div>
 </header>
 
-<main class="tn-main">
-  <div class="tn-container">
+<main>
 
-    <section class="tn-heading">
-      <h1>All Tools</h1>
-      <p>Explore useful free online tools for your everyday work.</p>
-    </section>
+  <section class="tools-hero">
+    <div class="container">
+      <h1>Explore All Tools 🚀</h1>
+      <p>
+        Everything you need in one place.
+        Explore powerful free online tools for PDF, images,
+        AI, design, SEO, security and development.
+      </p>
 
-    <div class="tn-search-wrap">
-      <input
-        type="search"
-        id="search-input"
-        placeholder="Search tools..."
-        autocomplete="off"
-        aria-label="Search tools">
+      <div class="tools-search">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" type="search"
+                 placeholder="Search any tool..."
+                 autocomplete="off">
+        </div>
+      </div>
     </div>
+  </section>
 
-    <div id="filter-bar" aria-label="Tool categories">
-      <button type="button" class="tn-filter active"
-        data-category="all">All Tools</button>
+  <section class="tools-main">
+    <div class="container">
+
+      <div class="section-header">
+        <h2>Our Tools Library</h2>
+        <p>Find the perfect tool for your task.</p>
+      </div>
+
+      <div class="tools-filters" id="filter-bar">
+        <button class="filter-btn active"
+                type="button"
+                data-category="all">
+          All Tools
+        </button>
+      </div>
+
+      <div class="ad-container"
+           style="min-height:90px;background:var(--color-bg-tertiary);
+           border:1px dashed var(--color-border);
+           border-radius:var(--radius-md);
+           display:flex;align-items:center;justify-content:center;
+           color:var(--color-text-muted);margin-bottom:2rem;">
+        Advertisement Space
+      </div>
+
+      <div class="tools-count" id="tool-count" aria-live="polite">
+        Loading tools...
+      </div>
+
+      <div class="tools-grid" id="tools-grid"></div>
+
+      <div class="tools-empty" id="empty-state">
+        <div style="font-size:3rem">🔍</div>
+        <h3>No tools found</h3>
+        <p>Try another search or category.</p>
+        <button class="btn btn-primary" id="clear-filters" type="button">
+          Clear Filters
+        </button>
+      </div>
+
     </div>
+  </section>
 
-    <div class="tn-count" id="tool-count">Loading tools...</div>
-
-    <section id="tools-grid" aria-live="polite">
-      <div class="tn-message">Loading ToolNova tools...</div>
-    </section>
-
-  </div>
 </main>
 
-<footer class="tn-footer">
-  <div class="tn-container">
-    © <span id="year"></span> ToolNova. All rights reserved.
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom" style="border:none;padding-top:0;">
+      <span>© <span id="year"></span> ToolNova. All rights reserved.</span>
+    </div>
   </div>
 </footer>
 
-<!-- Existing site scripts -->
-<script src="/assets/js/theme.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<!-- Existing application scripts -->
-<script defer src="/assets/js/app.js"></script>
-<script defer src="/assets/js/icons.js"></script>
-<script defer src="/assets/js/auto-links.js"></script>
+<!-- IMPORTANT: Registry must load before the page script -->
+<script src="/assets/js/tools-registry.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/icons.js"></script>
 
 <script>
 (function () {
-  "use strict";
+  'use strict';
 
-  const grid = document.getElementById("tools-grid");
-  const filterBar = document.getElementById("filter-bar");
-  const searchInput = document.getElementById("search-input");
-  const countElement = document.getElementById("tool-count");
+  document.addEventListener('DOMContentLoaded', function () {
 
-  let allTools = [];
-  let allCategories = [];
-  let activeCategory = "all";
+    const grid = document.getElementById('tools-grid');
+    const filterBar = document.getElementById('filter-bar');
+    const searchInput = document.getElementById('search-input');
+    const count = document.getElementById('tool-count');
+    const empty = document.getElementById('empty-state');
 
-  document.getElementById("year").textContent =
-    new Date().getFullYear();
+    document.getElementById('year').textContent =
+      new Date().getFullYear();
 
-  // Mobile navigation
-  document.getElementById("mobile-menu-btn")
-    .addEventListener("click", function () {
-      document.getElementById("mobile-menu")
-        .classList.toggle("open");
-    });
-
-  // Load registry with fallback filename
-  function loadRegistry(paths, index) {
-    if (window.ToolNova) {
-      initializeTools();
+    // Registry validation
+    if (
+      !window.ToolNova ||
+      !Array.isArray(window.ToolNova.TOOLS) ||
+      !Array.isArray(window.ToolNova.CATEGORIES)
+    ) {
+      count.textContent = 'Unable to load tools. Please refresh.';
+      console.error('ToolNova registry loading failed.');
       return;
     }
 
-    if (index >= paths.length) {
-      showError(
-        "Tool registry could not be loaded. Please check the registry JavaScript file and its path."
-      );
-      return;
+    const tools = window.ToolNova.TOOLS;
+    const categories = window.ToolNova.CATEGORIES;
+
+    const params = new URLSearchParams(location.search);
+
+    let activeCategory = params.get('category') || 'all';
+    let searchQuery = params.get('q') || '';
+
+    searchInput.value = searchQuery;
+
+    if (
+      activeCategory !== 'all' &&
+      !categories.some(c => c.id === activeCategory)
+    ) {
+      activeCategory = 'all';
     }
 
-    const script = document.createElement("script");
-    script.src = paths[index];
-    script.async = false;
+    // Create category buttons
+    categories.forEach(function (category) {
+      const button = document.createElement('button');
 
-    script.onload = function () {
-      if (window.ToolNova) {
-        initializeTools();
-      } else {
-        loadRegistry(paths, index + 1);
-      }
-    };
-
-    script.onerror = function () {
-      loadRegistry(paths, index + 1);
-    };
-
-    document.head.appendChild(script);
-  }
-
-  function showError(message) {
-    countElement.textContent = "Tools unavailable";
-    grid.innerHTML = "";
-
-    const box = document.createElement("div");
-    box.className = "tn-message";
-    box.textContent = message;
-    grid.appendChild(box);
-  }
-
-  function initializeTools() {
-    try {
-      const registry = window.ToolNova;
-
-      if (!registry ||
-          !Array.isArray(registry.TOOLS) ||
-          !Array.isArray(registry.CATEGORIES)) {
-        showError("Tool registry data is invalid.");
-        return;
-      }
-
-      allTools = registry.TOOLS.filter(function (tool) {
-        return tool &&
-          typeof tool.id === "string" &&
-          typeof tool.category === "string" &&
-          typeof tool.name === "string";
-      });
-
-      allCategories = registry.CATEGORIES;
-
-      buildCategoryButtons();
-
-      const params = new URLSearchParams(window.location.search);
-      const requestedCategory = params.get("category");
-      const requestedSearch = params.get("q");
-
-      if (requestedSearch) {
-        searchInput.value = requestedSearch;
-      }
-
-      if (
-        requestedCategory &&
-        allCategories.some(c => c.id === requestedCategory)
-      ) {
-        activeCategory = requestedCategory;
-      }
-
-      updateActiveButton();
-      renderTools();
-      updateAuth();
-
-    } catch (error) {
-      console.error("ToolNova initialization error:", error);
-      showError("An error occurred while displaying tools.");
-    }
-  }
-
-  function buildCategoryButtons() {
-    filterBar.innerHTML = "";
-
-    const allButton = createFilterButton("all", "All Tools");
-    filterBar.appendChild(allButton);
-
-    allCategories.forEach(function (category) {
-      if (!category || !category.id || !category.name) return;
-
-      const button = createFilterButton(
-        category.id,
-        (category.icon || "") + " " + category.name
-      );
+      button.type = 'button';
+      button.className = 'filter-btn';
+      button.dataset.category = category.id;
+      button.textContent =
+        (category.icon || '📁') + ' ' + category.name;
 
       filterBar.appendChild(button);
     });
-  }
 
-  function createFilterButton(categoryId, label) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "tn-filter";
-    button.dataset.category = categoryId;
-    button.textContent = label;
-
-    button.addEventListener("click", function () {
-      activeCategory = categoryId;
-      updateActiveButton();
-      renderTools();
-
-      const url = new URL(window.location.href);
-
-      if (categoryId === "all") {
-        url.searchParams.delete("category");
-      } else {
-        url.searchParams.set("category", categoryId);
-      }
-
-      history.replaceState({}, "", url);
-    });
-
-    return button;
-  }
-
-  function updateActiveButton() {
-    filterBar.querySelectorAll(".tn-filter")
-      .forEach(function (button) {
-        button.classList.toggle(
-          "active",
-          button.dataset.category === activeCategory
+    function updateFilters() {
+      filterBar.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.classList.toggle(
+          'active',
+          btn.dataset.category === activeCategory
         );
       });
-  }
-
-  function renderTools() {
-    const query = searchInput.value.trim().toLowerCase();
-
-    const filtered = allTools.filter(function (tool) {
-      const categoryMatch =
-        activeCategory === "all" ||
-        tool.category === activeCategory;
-
-      const searchableText = [
-        tool.name || "",
-        tool.description || "",
-        tool.category || "",
-        ...(Array.isArray(tool.tags) ? tool.tags : [])
-      ].join(" ").toLowerCase();
-
-      return categoryMatch && searchableText.includes(query);
-    });
-
-    countElement.textContent =
-      "Showing " + filtered.length + " of " +
-      allTools.length + " tools";
-
-    grid.innerHTML = "";
-
-    if (filtered.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "tn-message";
-      empty.textContent = "No tools found. Try another search.";
-      grid.appendChild(empty);
-      return;
     }
 
-    const fragment = document.createDocumentFragment();
+    function updateURL() {
+      const url = new URL(location.href);
 
-    filtered.forEach(function (tool) {
-      const card = document.createElement("a");
-      card.className = "tn-tool-card";
-
-      // Tool pages follow the existing category/id structure.
-      card.href =
-        "/tools/" +
-        encodeURIComponent(tool.category) +
-        "/" +
-        encodeURIComponent(tool.id) +
-        ".html";
-
-      const icon = document.createElement("div");
-      icon.className = "tn-tool-icon";
-      icon.textContent = tool.icon || "🛠️";
-
-      const title = document.createElement("h3");
-      title.textContent = tool.name;
-
-      const description = document.createElement("p");
-      description.textContent =
-        tool.description || "Open this online tool.";
-
-      const open = document.createElement("span");
-      open.className = "tn-open";
-      open.textContent = "Open Tool →";
-
-      card.appendChild(icon);
-      card.appendChild(title);
-      card.appendChild(description);
-      card.appendChild(open);
-
-      fragment.appendChild(card);
-    });
-
-    grid.appendChild(fragment);
-  }
-
-  searchInput.addEventListener("input", renderTools);
-
-  // Supabase authentication: preserve existing login behavior.
-  async function updateAuth() {
-    try {
-      if (
-        !window.supabase ||
-        typeof window.supabase.createClient !== "function"
-      ) {
-        return;
+      if (activeCategory === 'all') {
+        url.searchParams.delete('category');
+      } else {
+        url.searchParams.set('category', activeCategory);
       }
 
-      const SUPABASE_URL =
-        "https://vstehjndnusosehzjmab.supabase.co";
+      if (searchQuery.trim()) {
+        url.searchParams.set('q', searchQuery.trim());
+      } else {
+        url.searchParams.delete('q');
+      }
 
-      const SUPABASE_KEY =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
+      history.replaceState({}, '', url);
+    }
+
+    function renderTools() {
+
+      const query = searchQuery.toLowerCase().trim();
+
+      const filtered = tools.filter(function (tool) {
+
+        const categoryMatch =
+          activeCategory === 'all' ||
+          tool.category === activeCategory;
+
+        const searchable = [
+          tool.name,
+          tool.description,
+          tool.id,
+          tool.category,
+          ...(Array.isArray(tool.tags) ? tool.tags : [])
+        ].join(' ').toLowerCase();
+
+        return categoryMatch &&
+          (!query || searchable.includes(query));
+      });
+
+      grid.innerHTML = '';
+
+      count.textContent =
+        filtered.length + ' tool(s) found';
+
+      empty.style.display =
+        filtered.length ? 'none' : 'block';
+
+      filtered.forEach(function (tool) {
+
+        const ready =
+          String(tool.status).toLowerCase() === 'ready';
+
+        const card = document.createElement('a');
+
+        card.className = 'tool-card';
+
+        if (ready && tool.id && tool.category) {
+          card.href =
+            '/tools/' +
+            encodeURIComponent(tool.category) +
+            '/' +
+            encodeURIComponent(tool.id) +
+            '.html';
+        } else {
+          card.href = '#';
+          card.addEventListener('click', function (event) {
+            event.preventDefault();
+            alert('This tool is coming soon!');
+          });
+        }
+
+        const icon = document.createElement('div');
+        icon.className = 'tool-icon';
+        icon.textContent = tool.icon || '🛠️';
+
+        const title = document.createElement('h3');
+        title.textContent = tool.name || tool.id;
+
+        if (tool.type === 'ai') {
+          const ai = document.createElement('span');
+          ai.className = 'badge badge-ai';
+          ai.textContent = 'AI';
+          title.appendChild(document.createTextNode(' '));
+          title.appendChild(ai);
+        }
+
+        const description = document.createElement('p');
+        description.textContent = tool.description || '';
+
+        const meta = document.createElement('div');
+        meta.className = 'tool-meta';
+
+        const category = document.createElement('span');
+        category.className = 'tool-category';
+        category.textContent = tool.category || '';
+
+        const badge = document.createElement('span');
+        badge.className = ready
+          ? 'badge badge-free'
+          : 'badge badge-pro';
+        badge.textContent = ready ? 'Ready' : 'Coming Soon';
+
+        meta.appendChild(category);
+        meta.appendChild(badge);
+
+        card.appendChild(icon);
+        card.appendChild(title);
+        card.appendChild(description);
+        card.appendChild(meta);
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Category filter
+    filterBar.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-category]');
+
+      if (!button) return;
+
+      activeCategory = button.dataset.category;
+      updateFilters();
+      updateURL();
+      renderTools();
+    });
+
+    // Live search
+    searchInput.addEventListener('input', function () {
+      searchQuery = searchInput.value;
+      updateURL();
+      renderTools();
+    });
+
+    // Clear filters
+    document.getElementById('clear-filters')
+      .addEventListener('click', function () {
+        activeCategory = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        updateFilters();
+        updateURL();
+        renderTools();
+      });
+
+    updateFilters();
+    renderTools();
+
+  });
+})();
+</script>
+
+<!-- Existing Supabase login integration -->
+<script>
+(function () {
+  const SUPABASE_URL =
+    'https://vstehjndnusosehzjmab.supabase.co';
+
+  const SUPABASE_ANON_KEY =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InZzdGVoam5kbnNvc2VoeHptYWIiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5NTUxNDAwOSwiZXhwIjoyMTEwOTAwMDAwfQ.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA';
+
+  document.addEventListener('DOMContentLoaded', async function () {
+    try {
+      if (!window.supabase) return;
 
       const client = window.supabase.createClient(
         SUPABASE_URL,
-        SUPABASE_KEY
+        SUPABASE_ANON_KEY
       );
 
-      const result = await client.auth.getSession();
-      const session = result &&
-        result.data &&
-        result.data.session;
+      const { data, error } = await client.auth.getSession();
 
-      if (!session) return;
+      if (error || !data.session) return;
 
-      const loginLink = document.getElementById("nav-auth-link");
+      const login = document.getElementById('nav-auth-link');
+      const mobileLogin = document.getElementById('mobile-login-link');
 
-      if (loginLink) {
-        loginLink.style.display = "none";
-      }
+      if (login) login.style.display = 'none';
+      if (mobileLogin) mobileLogin.style.display = 'none';
 
-      let dashboardLink = document.getElementById("header-dash-btn");
+      const actions = document.querySelector('.nav-actions');
 
-      if (!dashboardLink) {
-        dashboardLink = document.createElement("a");
-        dashboardLink.id = "header-dash-btn";
-        dashboardLink.href = "/dashboard.html";
-        dashboardLink.textContent = "Dashboard";
-
-        document.getElementById("mobile-menu")
-          .appendChild(dashboardLink);
+      if (actions && !document.getElementById('header-dash-btn')) {
+        const dashboard = document.createElement('a');
+        dashboard.id = 'header-dash-btn';
+        dashboard.href = '/dashboard.html';
+        dashboard.className = 'btn btn-primary';
+        dashboard.textContent = 'Dashboard';
+        actions.prepend(dashboard);
       }
 
     } catch (error) {
-      console.error("ToolNova authentication check:", error);
+      console.warn('Supabase session check:', error);
     }
-  }
-
-  // Start loading the registry.
-  loadRegistry([
-    "/assets/js/tools-registry.js",
-    "/assets/js/registry.js"
-  ], 0);
-
+  });
 })();
 </script>
+
+<script src="/assets/js/auto-links.js"></script>
 
 </body>
 </html>
