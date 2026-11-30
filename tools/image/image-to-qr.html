@@ -21,12 +21,13 @@
 <main class="container" style="padding: 3rem 1rem;">
   <div class="qr-container">
     <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Image to QR Code</h1>
-    <p style="color: var(--color-text-secondary); margin-bottom: 2rem;">Convert any image into a scannable QR code.</p>
+    <p style="color: var(--color-text-secondary); margin-bottom: 2rem;">Convert any image into a scannable QR code. The image will show up when scanned.</p>
 
     <label class="file-upload" id="upload-label">
       <input type="file" id="img-file" accept="image/*" style="display: none;">
       <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📸</div>
       <h3 style="font-size: 1.1rem; color: var(--color-primary);" id="file-name">Click to select an image</h3>
+      <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.5rem;">(Max size: 10KB for best QR results)</p>
     </label>
     
     <button class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 1rem;" onclick="generateQR()">Generate QR Code</button>
@@ -34,7 +35,7 @@
     <div id="qr-result" class="qr-result">
       <h3 style="color: var(--color-success); margin-bottom: 1rem;">✅ QR Code Generated!</h3>
       <img id="qr-img" src="" alt="QR Code" />
-      <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem;">Scan this code to view the image link.</p>
+      <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem;">Scan this code to view the image directly.</p>
       <a id="download-qr" class="btn btn-secondary" download="qr-code.png">Download QR Code</a>
     </div>
   </div>
@@ -58,16 +59,20 @@
       return;
     }
 
-    // Demo link: Image ka naam aur ek fake URL
-    // Real app mein yahan Supabase storage ka link aayega
-    const textToEncode = "https://toolnova-app.pages.dev?img=" + encodeURIComponent(selectedFile.name);
-    
-    // Free QR API
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(textToEncode)}`;
-    
-    document.getElementById('qr-img').src = qrUrl;
-    document.getElementById('download-qr').href = qrUrl;
-    document.getElementById('qr-result').style.display = 'block';
+    // File ko Base64 (Data URI) mein convert karein
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const base64String = event.target.result; // Yeh asli image ka data hai
+
+      // Base64 string bohat lambi hoti hai, isliye QR code ka size bada rakhna parta hai
+      // Agar image 10KB se bari ho to QR scan nahi hoga
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(base64String)}`;
+      
+      document.getElementById('qr-img').src = qrUrl;
+      document.getElementById('download-qr').href = qrUrl;
+      document.getElementById('qr-result').style.display = 'block';
+    };
+    reader.readAsDataURL(selectedFile);
   }
 </script>
 </body></html>
