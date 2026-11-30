@@ -109,7 +109,17 @@
       </div>
     </div>
   </section>
-
+  <!-- PWA App Download Banner -->
+  <div id="pwa-banner" style="display:none; background:var(--color-primary-light); border:1px solid var(--color-primary); padding:1rem; border-radius:12px; margin: 2rem auto; max-width: 800px; text-align: center; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 90%;">
+    <div style="display:flex; align-items:center; gap:1rem; margin: 0 auto;">
+      <span style="font-size:2rem;">📱</span>
+      <div style="text-align:left;">
+        <h4 style="margin:0; font-size:1.1rem; color:var(--color-text);">Install ToolNova App</h4>
+        <p style="margin:0; font-size:0.85rem; color:var(--color-text-secondary);">Fast access & Offline mode for Pro users.</p>
+      </div>
+    </div>
+    <button id="install-btn" class="btn btn-primary" style="font-size:0.9rem; margin: 0 auto;">Download App</button>
+  </div>
   <section id="categories" class="section" style="background:var(--color-bg-secondary);">
     <div class="container">
       <div class="section-header">
@@ -429,6 +439,36 @@
     e.preventDefault();
     deferredPrompt = e;
     // Agar mobile par hai to banner dikhao
+    if(window.innerWidth <= 768) {
+      pwaBanner.style.display = 'flex';
+    }
+  });
+
+  if(installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          pwaBanner.style.display = 'none';
+        }
+        deferredPrompt = null;
+      } else {
+        alert("App install karne ke liye browser menu (3 dots) se 'Add to Home Screen' par click karein.");
+      }
+    });
+  }
+</script>
+  <script>
+  // PWA Install Logic
+  let deferredPrompt;
+  const pwaBanner = document.getElementById('pwa-banner');
+  const installBtn = document.getElementById('install-btn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Agar screen mobile size ki hai to banner dikhao
     if(window.innerWidth <= 768) {
       pwaBanner.style.display = 'flex';
     }
