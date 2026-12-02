@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Random Picker — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Random Name Picker</h1>
+  <textarea id="names" style="width:100%;height:100px;padding:1rem;border-radius:8px;margin-bottom:1rem;" placeholder="Ali, Ahmed, Sara, John..."></textarea>
+  <button class="btn btn-primary" onclick="pick()">Pick Random</button>
+  <h2 id="result" style="font-size:3rem; margin-top:2rem; color:var(--color-primary);"></h2>
+</main>
+<script>
+  function pick() {
+    const input = document.getElementById('names').value;
+    const list = input.split(',').map(s => s.trim()).filter(s => s);
+    if(list.length === 0) return alert("Enter names separated by commas.");
+    
+    const random = list[Math.floor(Math.random() * list.length)];
+    document.getElementById('result').textContent = random;
+  }
+</script>
+</body></html>
