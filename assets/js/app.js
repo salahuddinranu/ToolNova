@@ -508,3 +508,19 @@ document.addEventListener('DOMContentLoaded', function() {
   banner.innerHTML = '<div style="font-size:0.9rem;">🍪 We use cookies to improve your experience. <a href="/privacy.html" style="color:var(--color-primary);">Learn more</a></div><button onclick="localStorage.setItem(\'cookie_consent\',\'true\');this.parentElement.remove();" class="btn btn-primary" style="padding:0.5rem 1rem;">Accept</button>';
   document.body.appendChild(banner);
 });
+// Security: Block Right Click & DevTools
+document.addEventListener('contextmenu', event => event.preventDefault());
+
+document.addEventListener('keydown', function(e) {
+  // F12 block
+  if (e.key === 'F12') e.preventDefault();
+  
+  // Ctrl+Shift+I block
+  if (e.ctrlKey && e.shiftKey && e.key === 'I') e.preventDefault();
+  
+  // Ctrl+U (View Source) block
+  if (e.ctrlKey && e.key === 'u') e.preventDefault();
+  
+  // Ctrl+S (Save Page) block
+  if (e.ctrlKey && e.key === 's') e.preventDefault();
+});
