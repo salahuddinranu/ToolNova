@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="/assets/css/style.css" />
   <script src="/assets/js/theme.js"></script>
   <script src="/assets/js/app.js" defer></script>
-  <!-- Supabase JS Library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -30,10 +29,10 @@
 
 <main>
   <div style="background:linear-gradient(135deg, #6366f1, #06b6d4); color:white; padding:2rem; border-radius:16px; text-align:center; margin-bottom:2rem;">
-  <h2 style="font-size:1.8rem; margin-bottom:0.5rem;">✨ Upgrade to Pro</h2>
-  <p style="font-size:1rem; margin-bottom:1rem;">Get unlimited file sizes, offline access, and ad-free experience.</p>
-  <a href="/login.html" class="btn" style="background:white; color:#6366f1; font-weight:bold;">Log In to Upgrade</a>
-</div>
+    <h2 style="font-size:1.8rem; margin-bottom:0.5rem;">✨ Upgrade to Pro</h2>
+    <p style="font-size:1rem; margin-bottom:1rem;">Get unlimited file sizes, offline access, and ad-free experience.</p>
+  </div>
+
   <section class="hero" style="padding: 5rem 0 3rem;">
     <div class="container">
       <span class="hero-badge">🚀 Upgrade Your Experience</span>
@@ -74,9 +73,9 @@
             <li>✅ 100MB file size limit</li>
             <li>✅ Advanced AI models (GPT-4)</li>
             <li>✅ Priority support</li>
+            <li>✅ Offline Access (Pro App)</li>
           </ul>
-          <!-- ID add ki hai taake JS isay aasani se dhoond sake -->
-          <button id="upgrade-btn" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;" onclick="alert('Payment gateway is coming soon!')">Upgrade to Pro</button>
+          <button id="upgrade-btn" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">Upgrade to Pro</button>
         </div>
 
       </div>
@@ -95,7 +94,7 @@
       </details>
       <details style="padding: 1.5rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer;">
         <summary style="font-weight: 700;">What payment methods do you accept?</summary>
-        <p style="margin-top: 0.75rem; color: var(--color-text-secondary);">We will accept all major credit cards, PayPal, and local payment methods once the gateway is live.</p>
+        <p style="margin-top: 0.75rem; color: var(--color-text-secondary);">We are currently setting up our payment gateway. Please check back soon!</p>
       </details>
     </div>
   </section>
@@ -109,16 +108,13 @@
   </div>
 </footer>
 
-<!-- Scripts -->
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 </script>
 
 <script>
-  // ⚠️ YAHAN APNI SUPABASE KEYS DAALEIN ⚠️ (Quotes ke sath)
-  const SUPABASE_URL = "YAHAN_APNA_SUPABASE_URL_DAALEIN";
-  const SUPABASE_ANON_KEY = "YAHAN_APNI_SUPABASE_ANON_KEY_DAALEIN";
-  
+  const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   document.addEventListener('DOMContentLoaded', async () => {
@@ -127,11 +123,9 @@
       const upgradeBtn = document.getElementById('upgrade-btn');
       
       if (session) {
-        // User logged in
         upgradeBtn.textContent = "Proceed to Payment";
-        upgradeBtn.onclick = () => alert("Payment gateway integration coming soon!");
+        upgradeBtn.onclick = () => alert("Payment gateway integration is coming soon. We are setting up a provider that works in Pakistan.");
       } else {
-        // User not logged in
         upgradeBtn.textContent = "Log In to Upgrade";
         upgradeBtn.onclick = () => window.location.href = "/login.html";
       }
@@ -140,6 +134,5 @@
     }
   });
 </script>
-  <script src="/assets/js/auto-links.js"></script>
 </body>
 </html>
