@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Screen Info — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Screen Resolution</h1>
+  <div style="background:var(--color-card); padding:2rem; border-radius:12px; margin-top:2rem; text-align:left;">
+    <p><strong>Width:</strong> <span id="w"></span> px</p>
+    <p><strong>Height:</strong> <span id="h"></span> px</p>
+    <p><strong>Color Depth:</strong> <span id="c"></span> bits</p>
+    <p><strong>Pixel Ratio:</strong> <span id="r"></span></p>
+  </div>
+</main>
+<script>
+  document.getElementById('w').textContent = screen.width;
+  document.getElementById('h').textContent = screen.height;
+  document.getElementById('c').textContent = screen.colorDepth;
+  document.getElementById('r').textContent = window.devicePixelRatio;
+</script>
+</body></html>
