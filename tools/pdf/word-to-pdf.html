@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Word to PDF — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Word to PDF</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Upload a .docx file to convert it to PDF.</p>
+  <input type="file" id="file-input" accept=".docx" style="margin-bottom:1rem;"><br>
+  <button class="btn btn-primary" onclick="convert()">Convert</button>
+  <p id="status" style="margin-top:1rem;font-weight:bold;"></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  async function convert() {
+    const file = document.getElementById('file-input').files[0];
+    if(!file) return alert("Select a .docx file.");
+    const status = document.getElementById('status');
+    status.textContent = "Converting...";
+    
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const arrayBuffer = e.target.result;
+      const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+      const text = result.value;
+      
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.text(text, 10, 10);
+      doc.save('converted.pdf');
+      status.textContent = "✅ Converted!";
+    };
+    reader.readAsArrayBuffer(file);
+  }
+</script>
+</body></html>
