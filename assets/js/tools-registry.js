@@ -78,7 +78,7 @@ const TOOLS = [
   { id: 'screen-resolution', name: 'Screen Resolution', category: 'developer', description: 'Check your screen size and resolution.', icon: '🖥️', tags: ['screen', 'resolution'], type: 'client', status: 'ready' },
   // Typo theek kiya (csv-viewe se csv-viewer)
   { id: 'csv-viewer', name: 'CSV Viewer', category: 'developer', description: 'View CSV files in a table format.', icon: '📊', tags: ['csv', 'view'], type: 'client', status: 'ready' },
-
+{ id: 'ip-lookup', name: 'IP Address Lookup', category: 'developer', description: 'Find your public IP and location.', icon: '🌍', tags: ['ip', 'location'], type: 'client', status: 'ready' },
   // ================= CALCULATORS =================
   { id: 'percentage-calculator', name: 'Percentage Calculator', category: 'calculator', description: 'Calculate percentages.', icon: '%', tags: ['percent'], type: 'client', status: 'ready' },
   { id: 'average-calculator', name: 'Average Calculator', category: 'calculator', description: 'Calculate the mean of numbers.', icon: '📊', tags: ['average', 'mean'], type: 'client', status: 'ready' },
