@@ -9,6 +9,9 @@ const CATEGORIES = [
   { id: 'security', name: 'Security Tools', icon: '🔐' },
   { id: 'seo', name: 'SEO Tools', icon: '🌐' },          // Naya Add Kiya
   { id: 'design', name: 'Design Tools', icon: '🎨' }      // Naya Add Kiya
+  { id: 'excel-to-csv', name: 'Excel to CSV', category: 'file', description: 'Convert Excel files to CSV.', icon: '📊', tags: ['excel', 'csv'], type: 'client', status: 'ready' },
+  // ================= IMAGE TOOLS =================
+  { id: 'random-picker', name: 'Random Name Picker', category: 'security', description: 'Pick a random name from a list.', icon: '🎯', tags: ['picker', 'random'], type: 'client', status: 'ready' },
 ];
 
 const TOOLS = [
@@ -22,8 +25,7 @@ const TOOLS = [
   { id: 'pdf-page-counter', name: 'PDF Page Counter', category: 'pdf', description: 'Count pages in a PDF.', icon: '🔢', tags: ['pages'], type: 'client', status: 'ready' },
   { id: 'pdf-to-word', name: 'PDF to Word', category: 'pdf', description: 'Convert PDF to Word document.', icon: '📝', tags: ['pdf', 'word'], type: 'client', status: 'ready' },
 { id: 'word-to-pdf', name: 'Word to PDF', category: 'pdf', description: 'Convert Word documents to PDF.', icon: '📄', tags: ['word', 'pdf'], type: 'client', status: 'ready' },
-{ id: 'excel-to-csv', name: 'Excel to CSV', category: 'file', description: 'Convert Excel files to CSV.', icon: '📊', tags: ['excel', 'csv'], type: 'client', status: 'ready' },
-  // ================= IMAGE TOOLS =================
+
   { id: 'image-compressor', name: 'Image Compressor', category: 'image', description: 'Compress images to any size.', icon: '🗜️', tags: ['shrink'], type: 'client', status: 'ready' },
   { id: 'image-resizer', name: 'Image Resizer', category: 'image', description: 'Resize images to exact dimensions.', icon: '📐', tags: ['scale'], type: 'client', status: 'ready' },
   { id: 'image-cropper', name: 'Image Cropper', category: 'image', description: 'Crop images easily.', icon: '✂️', tags: ['trim'], type: 'client', status: 'ready' },
