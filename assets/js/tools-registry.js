@@ -75,7 +75,7 @@ const TOOLS = [
   { id: 'csv-to-json', name: 'CSV to JSON', category: 'developer', description: 'Convert CSV to JSON.', icon: '{ }', tags: ['csv', 'json'], type: 'client', status: 'ready' },
   { id: 'json-to-csv', name: 'JSON to CSV', category: 'developer', description: 'Convert JSON to CSV.', icon: '📊', tags: ['csv', 'json'], type: 'client', status: 'ready' },
   { id: 'jwt-decoder', name: 'JWT Decoder', category: 'developer', description: 'Decode JWT tokens to show payload.', icon: '🔗', tags: ['jwt', 'security'], type: 'client', status: 'ready' },
-  
+  { id: 'screen-resolution', name: 'Screen Resolution', category: 'developer', description: 'Check your screen size and resolution.', icon: '🖥️', tags: ['screen', 'resolution'], type: 'client', status: 'ready' },
   // Typo theek kiya (csv-viewe se csv-viewer)
   { id: 'csv-viewer', name: 'CSV Viewer', category: 'developer', description: 'View CSV files in a table format.', icon: '📊', tags: ['csv', 'view'], type: 'client', status: 'ready' },
 
