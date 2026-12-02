@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>HEIC to JPG — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>HEIC to JPG Converter</h1>
+  <input type="file" id="heic-file" accept=".heic" style="margin-bottom:1rem;"><br>
+  <button class="btn btn-primary" onclick="convert()">Convert</button>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"></script>
+<script>
+  async function convert() {
+    const file = document.getElementById('heic-file').files[0];
+    if(!file) return alert("Select a HEIC file.");
+    
+    const blob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'converted.jpg';
+    a.click();
+  }
+</script>
+</body></html>
