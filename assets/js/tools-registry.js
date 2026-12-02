@@ -81,6 +81,7 @@ const TOOLS = [
 { id: 'ip-lookup', name: 'IP Address Lookup', category: 'developer', description: 'Find your public IP and location.', icon: '🌍', tags: ['ip', 'location'], type: 'client', status: 'ready' },
  { id: 'og-generator', name: 'Open Graph Generator', category: 'developer', description: 'Generate social media tags.', icon: '🏷️', tags: ['og', 'seo'], type: 'client', status: 'ready' },
   { id: 'nanoid-generator', name: 'Nano ID Generator', category: 'developer', description: 'Generate short unique IDs.', icon: '🆔', tags: ['nanoid', 'id'], type: 'client', status: 'ready' },
+ { id: 'timestamp-date', name: 'Timestamp Converter', category: 'developer', description: 'Convert timestamp to date.', icon: '⏱️', tags: ['timestamp', 'date'], type: 'client', status: 'ready' },
   // ================= CALCULATORS =================
   { id: 'percentage-calculator', name: 'Percentage Calculator', category: 'calculator', description: 'Calculate percentages.', icon: '%', tags: ['percent'], type: 'client', status: 'ready' },
   { id: 'average-calculator', name: 'Average Calculator', category: 'calculator', description: 'Calculate the mean of numbers.', icon: '📊', tags: ['average', 'mean'], type: 'client', status: 'ready' },
