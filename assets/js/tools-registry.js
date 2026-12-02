@@ -21,7 +21,7 @@ const TOOLS = [
   { id: 'extract-pdf-images', name: 'Extract PDF Images', category: 'pdf', description: 'Extract images from inside a PDF.', icon: '🖼️', tags: ['extract'], type: 'client', status: 'ready' },
   { id: 'pdf-page-counter', name: 'PDF Page Counter', category: 'pdf', description: 'Count pages in a PDF.', icon: '🔢', tags: ['pages'], type: 'client', status: 'ready' },
   { id: 'pdf-to-word', name: 'PDF to Word', category: 'pdf', description: 'Convert PDF to Word document.', icon: '📝', tags: ['pdf', 'word'], type: 'client', status: 'ready' },
-
+{ id: 'word-to-pdf', name: 'Word to PDF', category: 'pdf', description: 'Convert Word documents to PDF.', icon: '📄', tags: ['word', 'pdf'], type: 'client', status: 'ready' },
   // ================= IMAGE TOOLS =================
   { id: 'image-compressor', name: 'Image Compressor', category: 'image', description: 'Compress images to any size.', icon: '🗜️', tags: ['shrink'], type: 'client', status: 'ready' },
   { id: 'image-resizer', name: 'Image Resizer', category: 'image', description: 'Resize images to exact dimensions.', icon: '📐', tags: ['scale'], type: 'client', status: 'ready' },
