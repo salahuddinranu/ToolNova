@@ -54,7 +54,7 @@ const TOOLS = [
   { id: 'html-entity-converter', name: 'HTML Entity Converter', category: 'text', description: 'Encode/decode HTML entities.', icon: '🏷️', tags: ['html'], type: 'client', status: 'ready' },
   { id: 'random-word-generator', name: 'Random Word Generator', category: 'text', description: 'Generate random words.', icon: '🔀', tags: ['random', 'words'], type: 'client', status: 'ready' },
   { id: 'robots-generator', name: 'Robots.txt Generator', category: 'seo', description: 'Generate robots.txt files for search engine crawlers.', icon: '🤖', tags: ['seo', 'robots.txt', 'crawler'], type: 'client', status: 'ready' },
-
+{ id: 'text-to-handwriting', name: 'Text to Handwriting', category: 'text', description: 'Convert typed text into handwriting image.', icon: '✍️', tags: ['text', 'handwriting'], type: 'client', status: 'ready' },
   // ================= DEVELOPER TOOLS =================
   { id: 'json-formatter', name: 'JSON Formatter', category: 'developer', description: 'Format and beautify JSON.', icon: '{ }', tags: ['json'], type: 'client', status: 'ready' },
   { id: 'base64-encoder', name: 'Base64 Encoder', category: 'developer', description: 'Encode text to Base64.', icon: '🔐', tags: ['encode'], type: 'client', status: 'ready' },
