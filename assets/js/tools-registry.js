@@ -106,6 +106,7 @@ const TOOLS = [
 
   // ================= AI TOOLS =================
   { id: 'ai-summarizer', name: 'AI Summarizer', category: 'ai', description: 'Summarize long text.', icon: '📄', tags: ['ai'], type: 'ai', status: 'ready' }
+  { id: 'video-summarizer', name: 'Video AI Summarizer', category: 'ai', description: 'Summarize YouTube videos or get full transcripts.', icon: '🎥', tags: ['ai', 'video', 'youtube'], type: 'ai', status: 'ready' }
 ];
 
 function getToolsByCategory(categoryId) { return TOOLS.filter(t => t.category === categoryId); }
