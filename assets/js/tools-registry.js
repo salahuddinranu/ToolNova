@@ -31,7 +31,7 @@ const TOOLS = [
   { id: 'image-flipper', name: 'Image Flipper', category: 'image', description: 'Flip images horizontally or vertically.', icon: '🔄', tags: ['flip', 'mirror'], type: 'client', status: 'ready' },
   { id: 'grayscale-converter', name: 'Grayscale Converter', category: 'image', description: 'Convert image to black and white.', icon: '⬛', tags: ['b&w', 'grayscale'], type: 'client', status: 'ready' },
   { id: 'image-to-base64', name: 'Image to Base64', category: 'image', description: 'Convert images to Base64.', icon: '🖼️', tags: ['image', 'base64'], type: 'client', status: 'ready' },
-  
+  { id: 'heic-to-jpg', name: 'HEIC to JPG', category: 'image', description: 'Convert iPhone HEIC images to JPG.', icon: '📱', tags: ['heic', 'jpg'], type: 'client', status: 'ready' },
   // Duplicate Image to QR hata diya, sirf yeh ek rakha hai
   { id: 'image-to-qr', name: 'Image to QR Code', category: 'image', description: 'Upload an image and generate a shareable QR code.', icon: '📱', tags: ['image', 'qr', 'upload'], type: 'client', status: 'ready' },
 
