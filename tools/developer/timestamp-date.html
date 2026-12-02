@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Timestamp Converter — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Timestamp Converter</h1>
+  <input type="number" id="ts" placeholder="1700000000" style="width:100%;padding:1rem;margin-bottom:1rem;border-radius:8px;border:1px solid var(--color-border);" oninput="convert()">
+  <h3 id="res" style="color:var(--color-primary);"></h3>
+</main>
+<script>
+  function convert() {
+    const ts = document.getElementById('ts').value;
+    if(!ts) return;
+    const date = new Date(ts * 1000);
+    document.getElementById('res').textContent = date.toString();
+  }
+</script>
+</body></html>
