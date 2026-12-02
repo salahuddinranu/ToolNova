@@ -383,45 +383,207 @@
   }
 </style>
 
-<!-- Supabase Auth Check -->
+
+<!-- TOOLNOVA AUTHENTICATION AND MEMBERSHIP -->
 <script>
-  const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+(function () {
+  "use strict";
 
-  supabaseClient.auth.getSession().then(({ data: { session } }) => {
-    if (session) {
-      const loginBtn = document.getElementById('nav-auth-link');
-      if (loginBtn) loginBtn.style.display = 'none';
-      
-      const mobileLoginBtn = document.getElementById('mobile-login-link');
-      if (mobileLoginBtn) mobileLoginBtn.style.display = 'none';
+  const SUPABASE_URL =
+    "https://vstehjndnusosehzjmab.supabase.co";
 
-      const navActions = document.querySelector('.nav-actions');
-      if (navActions && !document.getElementById('header-dash-btn')) {
-        const dashBtn = document.createElement('a');
-        dashBtn.id = 'header-dash-btn';
-        dashBtn.href = "/dashboard.html";
-        dashBtn.className = "btn btn-primary";
-        dashBtn.style.padding = "0.4rem 0.8rem";
-        dashBtn.style.fontSize = "0.85rem";
-        dashBtn.textContent = "Dashboard";
-        navActions.prepend(dashBtn);
+  const SUPABASE_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
+
+  const CREATOR_EMAIL = "salahuddinranu@gmail.com";
+
+  async function initToolNovaAccount() {
+    try {
+      if (!window.supabase) {
+        console.error("Supabase library not loaded.");
+        return;
       }
-      
-      const mobileMenu = document.getElementById('mobile-menu');
-      if (mobileMenu && !document.getElementById('mobile-dash-link')) {
-        const dashLink = document.createElement('a');
-        dashLink.id = 'mobile-dash-link';
-        dashLink.href = "/dashboard.html";
-        dashLink.style.color = "var(--color-primary)";
-        dashLink.style.fontWeight = "bold";
-        dashLink.textContent = "Dashboard";
-        mobileMenu.appendChild(dashLink);
+
+      const client = window.supabase.createClient(
+        "https://vstehjndnusosehzjmab.supabase.co",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
+
+      );
+
+      const { data, error } = await client.auth.getSession();
+
+      if (error) throw error;
+
+      const session = data.session;
+      if (!session) return;
+
+      const user = session.user;
+      const email = (user.email || "").trim().toLowerCase();
+
+      const isCreator = email === CREATOR_EMAIL;
+
+      const { data: profile, error: profileError } =
+        await client
+          .from("profiles")
+          .select("is_pro, full_name")
+          .eq("id", user.id)
+          .maybeSingle();
+
+      if (profileError) {
+        console.error("Profile loading error:", profileError.message);
       }
+
+      const isPro = isCreator || profile?.is_pro === true;
+
+      // Hide login buttons.
+      const login = document.getElementById("nav-auth-link");
+      const mobileLogin = document.getElementById("mobile-login-link");
+
+      if (login) login.style.display = "none";
+      if (mobileLogin) mobileLogin.style.display = "none";
+
+      // Hide upgrade links for Pro members.
+      if (isPro) {
+        document.querySelectorAll('a[href="/pro.html"]').forEach(function (link) {
+          const parent = link.closest("li") || link;
+          parent.style.display = "none";
+        });
+      }
+
+      // Desktop navigation.
+      const nav = document.querySelector(".nav-links");
+
+      function addNavLink(id, href, label) {
+        if (!nav || document.getElementById(id)) return;
+
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+
+        a.id = id;
+        a.href = href;
+        a.textContent = label;
+        a.style.fontWeight = "700";
+        a.style.color = "var(--color-primary)";
+
+        li.appendChild(a);
+        nav.appendChild(li);
+      }
+
+      addNavLink(
+        "toolnova-dashboard",
+        "/dashboard.html",
+        "Dashboard"
+      );
+
+      if (isCreator) {
+        addNavLink(
+          "toolnova-creator",
+          "/dashboard.html",
+          "👑 Creator · ToolNova"
+        );
+
+        addNavLink(
+          "toolnova-admin",
+          "/admin",
+          "Admin Portal"
+        );
+      } else if (isPro) {
+        addNavLink(
+          "toolnova-pro-member",
+          "/dashboard.html",
+          "⭐ Pro Member"
+        );
+      }
+
+      // Header dashboard button.
+      const actions = document.querySelector(".nav-actions");
+
+      if (actions && !document.getElementById("header-dash-btn")) {
+        const button = document.createElement("a");
+
+        button.id = "header-dash-btn";
+        button.href = "/dashboard.html";
+        button.className = "btn btn-primary";
+        button.textContent = "Dashboard";
+        button.style.padding = "0.4rem 0.8rem";
+        button.style.fontSize = "0.85rem";
+
+        actions.prepend(button);
+      }
+
+      // Mobile navigation.
+      const mobileMenu = document.getElementById("mobile-menu");
+
+      function addMobileLink(id, href, label) {
+        if (!mobileMenu || document.getElementById(id)) return;
+
+        const link = document.createElement("a");
+
+        link.id = id;
+        link.href = href;
+        link.textContent = label;
+        link.style.fontWeight = "700";
+        link.style.color = "var(--color-primary)";
+
+        mobileMenu.appendChild(link);
+      }
+
+      addMobileLink(
+        "mobile-dashboard",
+        "/dashboard.html",
+        "Dashboard"
+      );
+
+      if (isCreator) {
+        addMobileLink(
+          "mobile-creator",
+          "/dashboard.html",
+          "👑 Creator · ToolNova"
+        );
+
+        addMobileLink(
+          "mobile-admin",
+          "/admin",
+          "Admin Portal"
+        );
+      } else if (isPro) {
+        addMobileLink(
+          "mobile-pro-member",
+          "/dashboard.html",
+          "⭐ Pro Member"
+        );
+      }
+
+      // Footer Admin link: creator only.
+      const footerAdmin = document.querySelector(
+        '.footer-col a[href="/admin.html"]'
+      );
+
+      if (footerAdmin) {
+        const item = footerAdmin.closest("li") || footerAdmin;
+        item.style.display = isCreator ? "" : "none";
+      }
+
+      document.documentElement.dataset.toolnovaAccount =
+        isCreator ? "creator" : isPro ? "pro" : "free";
+
+    } catch (error) {
+      console.error("ToolNova account error:", error);
     }
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initToolNovaAccount
+    );
+  } else {
+    initToolNovaAccount();
+  }
+
+})();
 </script>
+
 
 <script>
   // PWA Install Logic
