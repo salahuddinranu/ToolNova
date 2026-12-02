@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Summarizer & Transcriber — ToolNova</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script>
+</head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul><div class="nav-actions"><button id="theme-toggle" class="icon-btn"><span id="theme-icon">🌙</span></button></div></nav></div></header>
+
+<main class="container" style="max-width:800px;padding:3rem 1rem;">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem;">Video Summarizer & Transcriber</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Paste a link from YouTube, TikTok, Instagram, or Facebook. Get a summary or full text transcript.</p>
+
+  <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem;">
+    <input type="text" id="video-url" placeholder="Paste video link here..." style="flex:1; padding:1rem; border-radius:8px; border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text);">
+  </div>
+
+  <div style="display:flex; gap:1rem; margin-bottom:2rem;">
+    <button class="btn btn-primary" onclick="processVideo('summary')" style="flex:1;">📝 Generate Summary</button>
+    <button class="btn btn-secondary" onclick="processVideo('transcript')" style="flex:1;">📄 Full Text Transcript</button>
+  </div>
+
+  <div id="loading" style="display:none; text-align:center; font-weight:bold; color:var(--color-primary); margin-bottom:1rem;">Processing video... This may take a minute.</div>
+
+  <div id="result-box" style="display:none; background:var(--color-bg-secondary); padding:2rem; border-radius:12px; border:1px solid var(--color-border);">
+    <h3 style="color:var(--color-primary); margin-bottom:1rem;" id="result-title">AI Result</h3>
+    <div id="result-content" style="white-space:pre-wrap; line-height:1.8;"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // Supabase Setup
+  const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function processVideo(type) {
+    const url = document.getElementById('video-url').value.trim();
+    if(!url) return alert("Please paste a video link first.");
+
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('result-box').style.display = 'none';
+
+    try {
+      // Yahan hum aapke Supabase Edge Function ko call karenge (jo AI se connect hoga)
+      // Filhal ke liye demo ke tor par alert dikha rahe hain
+      
+      await new Promise(r => setTimeout(r, 2000)); // Fake loading
+
+      const content = type === 'summary' 
+        ? "This is a simulated AI summary of the video you provided. It highlights the main points." 
+        : "This is the simulated full transcript of the video. The speaker talks about various topics...";
+
+      document.getElementById('result-title').textContent = type === 'summary' ? "Video Summary" : "Full Transcript";
+      document.getElementById('result-content').textContent = content;
+      document.getElementById('result-box').style.display = 'block';
+
+    } catch (error) {
+      alert("Error: " + error.message);
+    } finally {
+      document.getElementById('loading').style.display = 'none';
+    }
+  }
+</script>
+</body></html>
