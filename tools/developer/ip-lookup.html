@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>IP Lookup — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>IP Address Lookup</h1>
+  <button class="btn btn-primary" onclick="lookup()" style="margin-bottom:2rem;">Find My IP</button>
+  <div id="result" style="background:var(--color-card); padding:2rem; border-radius:12px; text-align:left; display:none;"></div>
+</main>
+<script>
+  async function lookup() {
+    const res = await fetch('https://ipapi.co/json/');
+    const data = await res.json();
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('result').innerHTML = `
+      <p><strong>IP:</strong> ${data.ip}</p>
+      <p><strong>City:</strong> ${data.city}</p>
+      <p><strong>Country:</strong> ${data.country_name}</p>
+      <p><strong>ISP:</strong> ${data.org}</p>
+    `;
+  }
+</script>
+</body></html>
