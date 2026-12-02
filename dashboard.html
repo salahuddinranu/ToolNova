@@ -28,6 +28,34 @@
   <div id="dash-content" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
       <h1 style="font-size:1.8rem; margin:0;">Account Settings</h1>
+      <!-- TOOLNOVA MEMBERSHIP & CREATOR STATUS -->
+<div id="account-status" class="settings-card"
+     style="text-align:center;">
+
+  <div id="creator-status" style="display:none;">
+    <h2 style="color:var(--color-primary);">
+      👑 Creator · ToolNova
+    </h2>
+    <p>Platform Owner</p>
+    <a href="/admin"
+       class="btn btn-primary"
+       style="display:inline-block;margin-top:12px;">
+       Open Admin Portal
+    </a>
+  </div>
+
+  <div id="pro-status" style="display:none;">
+    <h2 style="color:#d97706;">⭐ Pro Member</h2>
+    <p>Your Pro membership is active.</p>
+  </div>
+
+  <div id="free-status" style="display:none;">
+    <h2>Free Member</h2>
+    <a href="/pro.html" class="btn btn-primary">
+      Upgrade to Pro
+    </a>
+  </div>
+</div>
       <button onclick="logout()" class="btn btn-secondary" style="padding:0.6rem 1.5rem;">Log Out</button>
     </div>
 
@@ -124,7 +152,22 @@
 
     // Save URL in profile table
     await supabaseClient.from('profiles').update({ avatar_url: publicUrl }).eq('id', currentUser.id);
+const CREATOR_EMAIL = "salahuddinranu@gmail.com";
 
+const isCreator =
+  currentUser.email?.trim().toLowerCase() ===
+  CREATOR_EMAIL.toLowerCase();
+
+const isPro = profile?.is_pro === true;
+
+document.getElementById('creator-status').style.display =
+  isCreator ? 'block' : 'none';
+
+document.getElementById('pro-status').style.display =
+  (!isCreator && isPro) ? 'block' : 'none';
+
+document.getElementById('free-status').style.display =
+  (!isCreator && !isPro) ? 'block' : 'none';
     // Update UI
     document.getElementById('avatar-display').style.backgroundImage = `url(${publicUrl})`;
     document.getElementById('avatar-display').textContent = '';
