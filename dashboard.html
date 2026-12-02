@@ -7,90 +7,88 @@
   <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script><script src="/assets/js/icons.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    .dash-container { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; margin-top: 2rem; }
-    @media (max-width: 768px) { .dash-container { grid-template-columns: 1fr; } }
-    .profile-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 2rem; text-align: center; height: fit-content; }
-    .avatar { width: 100px; height: 100px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1rem auto; font-weight: bold; overflow: hidden; background-size: cover; background-position: center; }
-    .dash-section { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem; }
-    .input-group { margin-bottom: 1rem; }
-    .input-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; }
-    .input-group input { width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); }
+    .dash-wrapper { max-width: 1100px; margin: 3rem auto; padding: 0 1.5rem; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+    .profile-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px; padding: 2rem; text-align: center; box-shadow: var(--shadow-sm); }
+    .avatar-container { position: relative; width: 120px; height: 120px; margin: 0 auto 1rem auto; }
+    .avatar { width: 120px; height: 120px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; overflow: hidden; background-size: cover; background-position: center; border: 4px solid var(--color-bg); box-shadow: var(--shadow-md); }
+    .avatar-upload-btn { position: absolute; bottom: 0; right: 0; background: var(--color-primary); color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid var(--color-bg); }
+    .edit-section { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; }
+    .input-field { width: 100%; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); margin-bottom: 1rem; font-family: inherit; }
+    .btn-save { background: var(--color-primary); color: white; padding: 0.8rem 2rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .status-pro { background: var(--color-primary-light); color: var(--color-primary); }
+    .status-free { background: var(--color-bg-tertiary); color: var(--color-text-muted); }
   </style>
 </head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul><div class="nav-actions"><button id="theme-toggle" class="icon-btn"><span id="theme-icon">🌙</span></button></div></nav></div></header>
 
-<main class="container" style="padding: 3rem 1rem;">
-  <div id="loading" style="text-align:center; font-weight:bold; color:var(--color-primary);">Loading profile...</div>
+<main class="dash-wrapper">
+  <div id="loading" style="text-align:center; padding:4rem; font-weight:bold; color:var(--color-primary);">Loading profile...</div>
   
   <div id="dash-content" style="display:none;">
-    <h1 style="font-size:2rem; margin-bottom:0.5rem;">My Dashboard</h1>
-    
-    <div class="dash-container">
-      <!-- Sidebar -->
-      <div class="profile-card">
-        <div class="avatar" id="user-avatar"></div>
-        <h2 style="font-size:1.2rem; margin-bottom:0.25rem;" id="user-name">User Name</h2>
-        <p style="font-size:0.9rem; color:var(--color-text-muted); margin-bottom:1rem;" id="user-email"></p>
-        
-        <div id="admin-controls" style="display:none; margin-bottom:1rem;">
-          <div style="background:var(--color-primary); color:white; padding:0.25rem 0.75rem; border-radius:999px; font-size:0.75rem; font-weight:bold; margin-bottom:0.5rem;">👑 Creator</div>
-          <a href="/admin.html" class="btn btn-primary" style="width:100%;">Go to Admin</a>
-        </div>
+    <div class="dash-header">
+      <h1 style="font-size: 2rem; margin: 0;">Account Settings</h1>
+      <button onclick="logout()" class="btn btn-secondary" style="padding: 0.6rem 1.5rem;">Log Out</button>
+    </div>
 
-        <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--color-border);">
-          <p style="font-size:0.9rem; color:var(--color-text-muted);">Plan</p>
-          <h3 id="plan-status" style="font-size:1.1rem; color:var(--color-text-muted);">Free</h3>
-          
-          <!-- Pro Status Box (Only for Pro Users) -->
-          <div id="pro-status-box" style="display:none; background:var(--color-primary-light); padding:1rem; border-radius:12px; margin-top:1rem; border:1px solid var(--color-primary);">
-            <h3 style="color:var(--color-primary); font-size:1rem; margin-bottom:0.5rem;">⭐ You are a Pro User!</h3>
-            <p style="font-size:0.8rem; color:var(--color-text-secondary); margin-bottom:0;">Enjoy offline access, unlimited file sizes, and no ads.</p>
-          </div>
-        </div>
-        <button onclick="logout()" class="btn btn-secondary" style="width:100%; margin-top:1rem;">Log Out</button>
-      </div>
-
-      <!-- Main Area -->
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem;" class="dash-grid">
+      
+      <!-- Left Sidebar -->
       <div>
-        <!-- App Install Banner (Hidden for Pro Users) -->
-        <div id="app-install-banner" style="background:var(--color-card); border:1px solid var(--color-border); padding:1.5rem; border-radius:12px; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-          <div>
-            <h3 style="font-size:1.1rem; margin-bottom:0.25rem;">📱 ToolNova App</h3>
-            <p style="font-size:0.85rem; color:var(--color-text-secondary);">Install the app for offline access.</p>
+        <div class="profile-card">
+          <div class="avatar-container">
+            <div class="avatar" id="user-avatar">U</div>
+            <label class="avatar-upload-btn" for="avatar-upload" title="Change Picture">
+              📷
+              <input type="file" id="avatar-upload" accept="image/*" style="display: none;" onchange="uploadAvatar()">
+            </label>
           </div>
-          <button onclick="installApp()" class="btn btn-primary" style="font-size:0.9rem;">Install App</button>
+          <h2 style="font-size: 1.2rem; margin-bottom: 0.25rem; font-weight: 700;" id="user-name">User Name</h2>
+          <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem;" id="user-email"></p>
+          <div style="margin-bottom: 1rem;">
+            <span id="plan-badge" class="status-badge status-free">Free Plan</span>
+          </div>
+          <div id="admin-btn" style="display:none; margin-top:1rem;">
+            <a href="/admin.html" class="btn btn-primary" style="width: 100%; font-size: 0.9rem;">Go to Admin Panel</a>
+          </div>
         </div>
 
-        <!-- Pro Upsell (Only for Free Users) -->
-        <div id="pro-upsell" style="display:none; background:linear-gradient(135deg, rgba(99,102,241,0.1), rgba(6,182,212,0.1)); padding:1.5rem; border-radius:12px; margin-bottom:2rem; border:1px solid var(--color-primary);">
-          <h3 style="color:var(--color-primary); margin-bottom:0.5rem;">Use Tools Offline!</h3>
-          <p style="font-size:0.9rem; color:var(--color-text-secondary); margin-bottom:1rem;">Upgrade to Pro to use all tools without internet.</p>
-          <a href="/pro.html" class="btn btn-primary" style="font-size:0.9rem;">Get Pro Now</a>
-        </div>
-
-        <div class="dash-section">
-          <h3 style="font-size:1.2rem; margin-bottom:1.5rem;">Edit Profile</h3>
-          <div class="input-group">
-            <label>Display Name</label>
-            <input type="text" id="edit-name" placeholder="Your Name">
-          </div>
-          <div class="input-group">
-            <label>Profile Picture URL</label>
-            <input type="text" id="edit-avatar" placeholder="https://example.com/image.jpg">
-          </div>
-          <button class="btn btn-primary" onclick="updateProfile()">Save Changes</button>
-        </div>
-
-        <div class="dash-section">
-          <h3 style="font-size:1.2rem; margin-bottom:1.5rem;">Change Password</h3>
-          <div class="input-group">
-            <label>New Password</label>
-            <input type="password" id="new-pass" placeholder="Enter new password">
-          </div>
-          <button class="btn btn-primary" onclick="updatePassword()">Update Password</button>
+        <div id="pro-upsell" style="display:none; background: linear-gradient(135deg, var(--color-primary-light), #fff); padding: 1.5rem; border-radius: 16px; margin-top: 1.5rem; border: 1px solid var(--color-primary);">
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--color-primary);">Upgrade to Pro</h3>
+          <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 1rem;">Get offline access and unlimited file sizes.</p>
+          <a href="/pro.html" class="btn btn-primary" style="width: 100%; font-size: 0.9rem;">Get Pro Now</a>
         </div>
       </div>
+
+      <!-- Right Main Area -->
+      <div>
+        <!-- Edit Profile Section -->
+        <div class="edit-section">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem;">Profile Information</h3>
+          <label style="font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 0.5rem;">Display Name</label>
+          <input type="text" id="edit-name" class="input-field" placeholder="Enter your name">
+          <button class="btn-save" onclick="updateName()">Update Name</button>
+        </div>
+
+        <!-- Change Password Section -->
+        <div class="edit-section">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem;">Security & Password</h3>
+          <label style="font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 0.5rem;">New Password</label>
+          <input type="password" id="new-pass" class="input-field" placeholder="Enter new password (min 6 chars)">
+          <button class="btn-save" onclick="updatePassword()">Update Password</button>
+          <p id="pass-msg" style="margin-top: 1rem; font-size: 0.9rem; font-weight: 600;"></p>
+        </div>
+
+        <!-- Download App Section -->
+        <div class="edit-section" id="app-install-section">
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">📱 ToolNova App</h3>
+          <p style="font-size: 0.9rem; color: var(--color-text-secondary); margin-bottom: 1rem;">Install our app for faster access and offline mode.</p>
+          <button class="btn-save" onclick="installApp()">Install App</button>
+        </div>
+      </div>
+
     </div>
   </div>
 </main>
@@ -102,31 +100,26 @@
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   let currentUser = null;
 
-  async function initDashboard() {
+  async function init() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     document.getElementById('loading').style.display = 'none';
 
-    if (!session) {
-      window.location.href = "/login.html";
-      return;
-    }
+    if (!session) return window.location.href = "/login.html";
 
     currentUser = session.user;
     document.getElementById('dash-content').style.display = 'block';
     document.getElementById('user-email').textContent = currentUser.email;
-    
-    // Get or Create Profile
+
     let { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
     
     if (!profile) {
-      const { data: newProfile } = await supabaseClient.from('profiles').insert([{ id: currentUser.id, email: currentUser.email, full_name: currentUser.email.split('@')[0] }]).select().single();
-      profile = newProfile;
+      const { data: newP } = await supabaseClient.from('profiles').insert([{ id: currentUser.id, email: currentUser.email, full_name: currentUser.email.split('@')[0] }]).select().single();
+      profile = newP;
     }
 
     if (profile) {
       document.getElementById('user-name').textContent = profile.full_name || currentUser.email.split('@')[0];
       document.getElementById('edit-name').value = profile.full_name || '';
-      document.getElementById('edit-avatar').value = profile.avatar_url || '';
       
       if (profile.avatar_url) {
         document.getElementById('user-avatar').style.backgroundImage = `url(${profile.avatar_url})`;
@@ -136,79 +129,83 @@
       }
 
       if (profile.is_pro) {
-        // Pro User Logic
-        document.getElementById('plan-status').textContent = "Pro (Active)";
-        document.getElementById('plan-status').style.color = "var(--color-primary)";
-        document.getElementById('pro-status-box').style.display = 'block';
+        document.getElementById('plan-badge').textContent = "Pro User";
+        document.getElementById('plan-badge').className = "status-badge status-pro";
         document.getElementById('pro-upsell').style.display = 'none';
-        document.getElementById('app-install-banner').style.display = 'none'; // Hide install for Pro
-        
-        // Save Pro status for offline mode
-        localStorage.setItem('is_pro', 'true');
-      } else {
-        // Free User Logic
-        document.getElementById('plan-status').textContent = "Free Plan";
-        document.getElementById('plan-status').style.color = "var(--color-text-muted)";
-        document.getElementById('pro-status-box').style.display = 'none';
-        localStorage.setItem('is_pro', 'false');
-        
-        if (currentUser.email !== ADMIN_EMAIL) {
-          document.getElementById('pro-upsell').style.display = 'block';
-        }
+      } else if (currentUser.email !== ADMIN_EMAIL) {
+        document.getElementById('pro-upsell').style.display = 'block';
       }
     }
 
     if (currentUser.email === ADMIN_EMAIL) {
-      document.getElementById('admin-controls').style.display = 'block';
+      document.getElementById('admin-btn').style.display = 'block';
     }
-
-    // LOG VISIT (Analytics)
-    fetch('https://api.ipify.org?format=json').then(res => res.json()).then(ipData => {
-      supabaseClient.from('visitor_logs').insert([{ user_id: currentUser.id, email: currentUser.email, ip_address: ipData.ip }]);
-    }).catch(() => {
-      supabaseClient.from('visitor_logs').insert([{ user_id: currentUser.id, email: currentUser.email, ip_address: 'Unknown' }]);
-    });
   }
 
-  window.updateProfile = async function() {
-    const newName = document.getElementById('edit-name').value;
-    const newAvatar = document.getElementById('edit-avatar').value;
+  window.uploadAvatar = async function() {
+    const file = document.getElementById('avatar-upload').files[0];
+    if(!file) return;
     
-    const { error } = await supabaseClient.from('profiles').update({ full_name: newName, avatar_url: newAvatar }).eq('id', currentUser.id);
-    if(error) return alert("Error: " + error.message);
-    alert("Profile updated!");
-    window.location.reload();
+    // Demo: Converting to base64 for simplicity (Real app should use Supabase Storage)
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const base64 = e.target.result;
+      document.getElementById('user-avatar').style.backgroundImage = `url(${base64})`;
+      document.getElementById('user-avatar').textContent = '';
+      
+      await supabaseClient.from('profiles').update({ avatar_url: base64 }).eq('id', currentUser.id);
+      alert("Profile picture updated!");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  window.updateName = async function() {
+    const name = document.getElementById('edit-name').value;
+    if(!name) return alert("Name cannot be empty.");
+    
+    await supabaseClient.from('profiles').update({ full_name: name }).eq('id', currentUser.id);
+    document.getElementById('user-name').textContent = name;
+    alert("Name updated successfully!");
   }
 
   window.updatePassword = async function() {
-    const newPass = document.getElementById('new-pass').value;
-    if(newPass.length < 6) return alert("Password must be 6 chars.");
-    const { error } = await supabaseClient.auth.updateUser({ password: newPass });
-    if(error) return alert(error.message);
-    alert("Password updated successfully!");
-    document.getElementById('new-pass').value = '';
+    const pass = document.getElementById('new-pass').value;
+    const msg = document.getElementById('pass-msg');
+    if(pass.length < 6) return alert("Password must be 6+ chars.");
+    
+    msg.textContent = "Updating...";
+    const { error } = await supabaseClient.auth.updateUser({ password: pass });
+    
+    if(error) {
+      msg.style.color = "var(--color-error)";
+      msg.textContent = error.message;
+    } else {
+      msg.style.color = "var(--color-success)";
+      msg.textContent = "Password updated successfully!";
+      document.getElementById('new-pass').value = '';
+    }
   }
 
   window.logout = async function() {
     await supabaseClient.auth.signOut();
-    localStorage.removeItem('is_pro');
     window.location.href = "/";
   }
 
   window.installApp = function() {
     if (window.deferredPrompt) {
       window.deferredPrompt.prompt();
-      window.deferredPrompt.userChoice.then((choiceResult) => {
-        if (choiceResult.outcome === 'accepted') {
-          alert('App installed successfully!');
-        }
-        window.deferredPrompt = null;
-      });
+      window.deferredPrompt.userChoice.then((r) => { if(r.outcome === 'accepted') alert('App Installed!'); });
+      window.deferredPrompt = null;
     } else {
-      alert("Please use your browser menu and select 'Add to Home Screen' to install the app.");
+      alert("Please use browser menu -> 'Add to Home Screen' to install.");
     }
   }
 
-  initDashboard();
+  init();
 </script>
+<style>
+  @media (max-width: 768px) {
+    .dash-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
 </body></html>
