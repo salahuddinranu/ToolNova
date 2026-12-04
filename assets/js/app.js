@@ -543,3 +543,13 @@ document.addEventListener('DOMContentLoaded', () => {
   helpBtn.onmouseout = () => helpBtn.style.transform = 'scale(1)';
   document.body.appendChild(helpBtn);
 });
+// Auto-update Service Worker for Mobile App
+if ('serviceWorker' in navigator) {
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+}
