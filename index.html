@@ -20,7 +20,6 @@
   <!-- PWA Setup -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#6366f1" />
-  <!-- Fixed Apple Tags -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -45,7 +44,7 @@
         <li><a href="/all-tools.html?category=image">Image Tools</a></li>
         <li><a href="/all-tools.html?category=ai">AI Tools</a></li>
         <li><a href="/all-tools.html?category=developer">Developer Tools</a></li>
-        <li><a href="/pro.html" style="color:var(--color-primary);font-weight:bold;">⭐ Pro</a></li>
+        <li id="nav-pro-link"><a href="/pro.html" style="color:var(--color-primary);font-weight:bold;">⭐ Pro</a></li>
         <li id="nav-auth-link"><a href="/login.html" style="color:var(--color-primary);">Log In</a></li>
       </ul>
 
@@ -71,7 +70,7 @@
       <a href="/all-tools.html?category=image">Image Tools</a>
       <a href="/all-tools.html?category=ai">AI Tools</a>
       <a href="/all-tools.html?category=developer">Developer Tools</a>
-      <a href="/pro.html" style="color:var(--color-primary);font-weight:bold;">⭐ Go Pro</a>
+      <a href="/pro.html" id="mobile-pro-link" style="color:var(--color-primary);font-weight:bold;">⭐ Go Pro</a>
       <a href="/login.html" id="mobile-login-link" style="color:var(--color-primary);">Log In</a>
     </div>
   </div>
@@ -311,9 +310,6 @@
 <!-- Scripts -->
 <script src="/assets/js/tools-registry.js"></script>
 <script src="/assets/js/app.js"></script>
-<script>
- 
-</script>
 <script src="/assets/js/icons.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function() {
@@ -383,210 +379,87 @@
   }
 </style>
 
-
-<!-- TOOLNOVA AUTHENTICATION AND MEMBERSHIP -->
+<!-- NAYA FIXED AUTHENTICATION CODE -->
 <script>
 (function () {
-  "use strict";
-
-  const SUPABASE_URL =
-    "https://vstehjndnusosehzjmab.supabase.co";
-
-  const SUPABASE_ANON_KEY =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
-
+  const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
   const CREATOR_EMAIL = "salahuddinranu@gmail.com";
 
-  async function initToolNovaAccount() {
+  document.addEventListener("DOMContentLoaded", async function() {
     try {
-      if (!window.supabase) {
-        console.error("Supabase library not loaded.");
-        return;
-      }
-
-      const client = window.supabase.createClient(
-        "https://vstehjndnusosehzjmab.supabase.co",
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
-
-      );
-
-      const { data, error } = await client.auth.getSession();
-
-      if (error) throw error;
-
+      if (!window.supabase) return;
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data } = await client.auth.getSession();
       const session = data.session;
       if (!session) return;
 
-      const user = session.user;
-      const email = (user.email || "").trim().toLowerCase();
-
+      const email = (session.user.email || "").trim().toLowerCase();
       const isCreator = email === CREATOR_EMAIL;
 
-      const { data: profile, error: profileError } =
-        await client
-          .from("profiles")
-          .select("is_pro, full_name")
-          .eq("id", user.id)
-          .maybeSingle();
-
-      if (profileError) {
-        console.error("Profile loading error:", profileError.message);
-      }
-
+      const { data: profile } = await client.from("profiles").select("is_pro").eq("id", session.user.id).maybeSingle();
       const isPro = isCreator || profile?.is_pro === true;
 
-      // Hide login buttons.
+      // Hide Login
       const login = document.getElementById("nav-auth-link");
       const mobileLogin = document.getElementById("mobile-login-link");
-
       if (login) login.style.display = "none";
       if (mobileLogin) mobileLogin.style.display = "none";
 
-      // Hide upgrade links for Pro members.
-      if (isPro) {
-        document.querySelectorAll('a[href="/pro.html"]').forEach(function (link) {
-          const parent = link.closest("li") || link;
-          parent.style.display = "none";
-        });
-      }
+      // Hide Pro Link
+      const proLink = document.getElementById("nav-pro-link");
+      const mobileProLink = document.getElementById("mobile-pro-link");
+      if (proLink) proLink.style.display = "none";
+      if (mobileProLink) mobileProLink.style.display = "none";
 
-      // Desktop navigation.
+      // Add Dashboard Link (Desktop)
       const nav = document.querySelector(".nav-links");
-
-      function addNavLink(id, href, label) {
-        if (!nav || document.getElementById(id)) return;
-
+      if (nav && !document.getElementById("nav-dash")) {
         const li = document.createElement("li");
-        const a = document.createElement("a");
-
-        a.id = id;
-        a.href = href;
-        a.textContent = label;
-        a.style.fontWeight = "700";
-        a.style.color = "var(--color-primary)";
-
-        li.appendChild(a);
+        li.innerHTML = `<a href="/dashboard.html" id="nav-dash" style="font-weight:bold; color:var(--color-primary);">Dashboard</a>`;
         nav.appendChild(li);
       }
 
-      addNavLink(
-        "toolnova-dashboard",
-        "/dashboard.html",
-        "Dashboard"
-      );
-
-      if (isCreator) {
-        addNavLink(
-          "toolnova-creator",
-          "/dashboard.html",
-          "👑 Creator · ToolNova"
-        );
-
-        addNavLink(
-          "toolnova-admin",
-          "/admin",
-          "Admin Portal"
-        );
-      } else if (isPro) {
-        addNavLink(
-          "toolnova-pro-member",
-          "/dashboard.html",
-          "⭐ Pro Member"
-        );
-      }
-
-      // Header dashboard button.
-      const actions = document.querySelector(".nav-actions");
-
-      if (actions && !document.getElementById("header-dash-btn")) {
-        const button = document.createElement("a");
-
-        button.id = "header-dash-btn";
-        button.href = "/dashboard.html";
-        button.className = "btn btn-primary";
-        button.textContent = "Dashboard";
-        button.style.padding = "0.4rem 0.8rem";
-        button.style.fontSize = "0.85rem";
-
-        actions.prepend(button);
-      }
-
-      // Mobile navigation.
+      // Add Dashboard Link (Mobile)
       const mobileMenu = document.getElementById("mobile-menu");
-
-      function addMobileLink(id, href, label) {
-        if (!mobileMenu || document.getElementById(id)) return;
-
-        const link = document.createElement("a");
-
-        link.id = id;
-        link.href = href;
-        link.textContent = label;
-        link.style.fontWeight = "700";
-        link.style.color = "var(--color-primary)";
-
-        mobileMenu.appendChild(link);
+      if (mobileMenu && !document.getElementById("mobile-dash")) {
+        const a = document.createElement("a");
+        a.href = "/dashboard.html";
+        a.id = "mobile-dash";
+        a.textContent = "Dashboard";
+        a.style.fontWeight = "bold";
+        a.style.color = "var(--color-primary)";
+        mobileMenu.appendChild(a);
       }
 
-      addMobileLink(
-        "mobile-dashboard",
-        "/dashboard.html",
-        "Dashboard"
-      );
-
-      if (isCreator) {
-        addMobileLink(
-          "mobile-creator",
-          "/dashboard.html",
-          "👑 Creator · ToolNova"
-        );
-
-        addMobileLink(
-          "mobile-admin",
-          "/admin",
-          "Admin Portal"
-        );
-      } else if (isPro) {
-        addMobileLink(
-          "mobile-pro-member",
-          "/dashboard.html",
-          "⭐ Pro Member"
-        );
+      // Header Button
+      const actions = document.querySelector(".nav-actions");
+      if (actions && !document.getElementById("header-dash-btn")) {
+        const btn = document.createElement("a");
+        btn.id = "header-dash-btn";
+        btn.href = "/dashboard.html";
+        btn.className = "btn btn-primary";
+        btn.style.padding = "0.4rem 0.8rem";
+        btn.style.fontSize = "0.85rem";
+        btn.textContent = "Dashboard";
+        actions.prepend(btn);
       }
 
-      // Footer Admin link: creator only.
-      const footerAdmin = document.querySelector(
-        '.footer-col a[href="/admin.html"]'
-      );
-
+      // Hide Footer Admin Link for non-creators
+      const footerAdmin = document.querySelector('.footer-col a[href="/admin.html"]');
       if (footerAdmin) {
-        const item = footerAdmin.closest("li") || footerAdmin;
-        item.style.display = isCreator ? "" : "none";
+        footerAdmin.closest("li").style.display = isCreator ? "" : "none";
       }
-
-      document.documentElement.dataset.toolnovaAccount =
-        isCreator ? "creator" : isPro ? "pro" : "free";
 
     } catch (error) {
-      console.error("ToolNova account error:", error);
+      console.error("Auth Error:", error);
     }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      initToolNovaAccount
-    );
-  } else {
-    initToolNovaAccount();
-  }
-
+  });
 })();
 </script>
 
-
+<!-- PWA INSTALL LOGIC -->
 <script>
-  // PWA Install Logic
   let deferredPrompt;
   const pwaBanner = document.getElementById('pwa-banner');
   const installBtn = document.getElementById('install-btn');
@@ -594,8 +467,7 @@
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    // Agar mobile par hai to banner dikhao
-    if(window.innerWidth <= 768) {
+    if(window.innerWidth <= 768 && pwaBanner) {
       pwaBanner.style.display = 'flex';
     }
   });
@@ -605,7 +477,7 @@
       if (deferredPrompt) {
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
+        if (outcome === 'accepted' && pwaBanner) {
           pwaBanner.style.display = 'none';
         }
         deferredPrompt = null;
