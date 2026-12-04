@@ -4,165 +4,503 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ToolNova — Every Tool You Need. One Powerful Platform.</title>
+  <meta name="google-site-verification" content="sapssRFC63xczHbnxbQ4AmfhWfEh0ocIPvqTHiASXZg" />
+  <meta name="description" content="ToolNova is a free all-in-one platform with PDF, image, text, developer, calculator, security and AI tools. Fast, private and easy to use." />
+  <link rel="canonical" href="https://toolnova-app.pages.dev/" />
+
   <link rel="stylesheet" href="/assets/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='12' fill='%236366f1'/><text x='50%' y='65%' font-size='28' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>TN</text></svg>" />
+  
   <script src="/assets/js/theme.js"></script>
+  
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    /* Background Video & Premium UI */
-    .hero-video-container {
+    /* Video Background CSS */
+    .hero {
       position: relative;
-      padding: 6rem 1rem;
-      text-align: center;
       overflow: hidden;
-      border-bottom: 1px solid var(--color-border);
+      background: transparent !important;
     }
     .hero-video {
       position: absolute;
-      top: 50%; left: 50%;
-      min-width: 100%; min-height: 100%;
-      width: auto; height: auto;
+      top: 50%;
+      left: 50%;
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
       transform: translate(-50%, -50%);
       z-index: -1;
       opacity: 0.15;
       object-fit: cover;
+      pointer-events: none;
     }
-    .hero-content { position: relative; z-index: 1; }
-    .tool-frame-container {
-      display: none; /* Hidden by default */
-      width: 100%;
-      height: 80vh;
-      border: 1px solid var(--color-border);
-      border-radius: 12px;
-      margin-top: 2rem;
-      background: var(--color-bg);
-    }
-    #tool-frame { width: 100%; height: 100%; border: none; border-radius: 12px; }
-    .back-btn { margin-bottom: 1rem; display: none; }
   </style>
 </head>
 <body>
 
 <header class="site-header">
   <div class="container">
-    <nav class="nav">
-      <a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/" class="logo" aria-label="ToolNova home">
+        <span class="logo-mark">T</span>
+        <span>ToolNova</span>
+      </a>
+
       <ul class="nav-links">
         <li><a href="/" class="active">Home</a></li>
-        <li><a href="/pro.html" style="color:var(--color-primary); font-weight:bold;">⭐ Pro</a></li>
+        <li><a href="/all-tools.html">All Tools</a></li>
+        <li><a href="/all-tools.html?category=pdf">PDF Tools</a></li>
+        <li><a href="/all-tools.html?category=image">Image Tools</a></li>
+        <li><a href="/all-tools.html?category=ai">AI Tools</a></li>
+        <li><a href="/all-tools.html?category=developer">Developer Tools</a></li>
+        <li id="nav-pro-link"><a href="/pro.html" style="color:var(--color-primary);font-weight:bold;">⭐ Pro</a></li>
         <li id="nav-auth-link"><a href="/login.html" style="color:var(--color-primary);">Log In</a></li>
       </ul>
+
       <div class="nav-actions">
-        <button id="theme-toggle" class="icon-btn"><span id="theme-icon">🌙</span></button>
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode">
+          <span id="theme-icon">🌙</span>
+        </button>
+        
+        <button onclick="document.getElementById('global-search').focus(); window.scrollTo({top: 0, behavior: 'smooth'});" class="icon-btn" aria-label="Search tools">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
       </div>
     </nav>
+
+    <div id="mobile-menu" class="mobile-menu">
+      <a href="/">Home</a>
+      <a href="/all-tools.html">All Tools</a>
+      <a href="/all-tools.html?category=pdf">PDF Tools</a>
+      <a href="/all-tools.html?category=image">Image Tools</a>
+      <a href="/all-tools.html?category=ai">AI Tools</a>
+      <a href="/all-tools.html?category=developer">Developer Tools</a>
+      <a href="/pro.html" id="mobile-pro-link" style="color:var(--color-primary);font-weight:bold;">⭐ Go Pro</a>
+      <a href="/login.html" id="mobile-login-link" style="color:var(--color-primary);">Log In</a>
+    </div>
   </div>
 </header>
 
 <main>
-  <!-- Home View -->
-  <div id="home-view">
-    <section class="hero-video-container">
-      <!-- Background Video (Replace src with your own video if needed) -->
-      <video autoplay loop muted playsinline class="hero-video">
-        <source src="https://cdn.pixabay.com/video/2020/05/25/40130-424930032_large.mp4" type="video/mp4">
-      </video>
-      <div class="container hero-content">
-        <span class="hero-badge">✨ 100% Free — No Signup Required</span>
-        <h1 style="font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem;">Every Tool You Need.<br><span class="gradient">One Powerful Platform.</span></h1>
-        <p style="color: var(--color-text-secondary); max-width: 600px; margin: 0 auto 2rem; font-size: 1.1rem;">Convert files, edit images, generate content, and simplify everyday tasks — all from one fast, private platform.</p>
-        
-        <div class="search-box" style="margin-bottom: 2rem;">
-          <input id="global-search" type="search" placeholder="Search tools..." style="width: 100%; max-width: 500px; padding: 1rem 1rem 1rem 3rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-text); font-size: 1rem;">
+  <section class="hero">
+    <!-- Tech/Tools related Background Video -->
+    <video autoplay loop muted playsinline class="hero-video">
+      <source src="https://cdn.pixabay.com/video/2020/08/12/47213-449571059_large.mp4" type="video/mp4">
+    </video>
+
+    <div class="container">
+      <span class="hero-badge">✨ 100% Free — No Signup Required</span>
+      <h1>Every Tool You Need.<br><span class="gradient">One Powerful Platform.</span></h1>
+      <p class="lead">Convert files, edit images, generate content, optimize documents, and simplify everyday digital tasks — all from one fast, private platform.</p>
+
+      <form id="global-search-form" class="search-box" role="search">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </span>
+        <input id="global-search" type="search" placeholder="Search 50+ tools... (e.g. PDF, Image, JSON)" aria-label="Search tools" autocomplete="off" />
+      </form>
+
+      <div style="display:flex; gap:1rem; justify-content:center; margin-bottom:2rem; flex-wrap:wrap; animation: fadeInUp 0.6s ease 0.25s both;">
+        <a class="tag" href="/all-tools.html?q=compress">Compress PDF</a>
+        <a class="tag" href="/all-tools.html?q=image">Image Resizer</a>
+        <a class="tag" href="/all-tools.html?q=json">JSON Formatter</a>
+        <a class="tag" href="/all-tools.html?q=password">Password Generator</a>
+        <a class="tag" href="/all-tools.html?q=qr">QR Code</a>
+      </div>
+
+      <div class="hero-actions" style="animation: fadeInUp 0.6s ease 0.3s both; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <a href="/all-tools.html" class="btn btn-primary" style="font-size:1.1rem; padding:0.8rem 2rem;">Explore All Tools</a>
+        <a href="/all-tools.html?category=pdf" class="btn btn-secondary" style="font-size:1.1rem; padding:0.8rem 2rem;">📄 PDF Tools</a>
+        <a href="/all-tools.html?category=image" class="btn btn-secondary" style="font-size:1.1rem; padding:0.8rem 2rem;">🖼️ Image Tools</a>
+      </div>
+
+      <div style="margin-top:3rem; display:flex; justify-content:center; gap:2rem; flex-wrap:wrap; color:var(--color-text-secondary); font-size:0.9rem; animation: fadeInUp 0.6s ease 0.4s both;">
+        <span style="display:flex; align-items:center; gap:0.5rem;">🔒 <strong>100% Private</strong> (Files never leave your browser)</span>
+        <span style="display:flex; align-items:center; gap:0.5rem;">⚡ <strong>Blazing Fast</strong> (No uploads required)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PWA App Download Banner -->
+  <div id="pwa-banner" style="display:none; background:var(--color-primary-light); border:1px solid var(--color-primary); padding:1rem; border-radius:12px; margin: 2rem auto; max-width: 800px; text-align: center; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 90%;">
+    <div style="display:flex; align-items:center; gap:1rem; margin: 0 auto;">
+      <span style="font-size:2rem;">📱</span>
+      <div style="text-align:left;">
+        <h4 style="margin:0; font-size:1.1rem; color:var(--color-text);">Install ToolNova App</h4>
+        <p style="margin:0; font-size:0.85rem; color:var(--color-text-secondary);">Fast access & Offline mode for Pro users.</p>
+      </div>
+    </div>
+    <button id="install-btn" class="btn btn-primary" style="font-size:0.9rem; margin: 0 auto;">Download App</button>
+  </div>
+
+  <section id="categories" class="section" style="background:var(--color-bg-secondary);">
+    <div class="container">
+      <div class="section-header">
+        <h2>Browse by Category</h2>
+        <p>Every category you need — from documents to developers.</p>
+      </div>
+      <div class="category-grid" id="category-grid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="recent-tools-section" style="display:none; padding-bottom:0;">
+    <div class="container">
+      <div class="section-header" style="text-align:left; margin-bottom:1.5rem;">
+        <h2 style="font-size:1.5rem;">Recently Used Tools</h2>
+      </div>
+      <div class="tool-grid" id="recent-grid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Popular Tools</h2>
+        <p>Most-used tools by our community.</p>
+      </div>
+      <div class="tool-grid" id="popular-grid"></div>
+      <div style="text-align:center;margin-top:2.5rem;">
+        <a href="/all-tools.html" class="btn btn-secondary">View All Tools →</a>
+      </div>
+    </div>
+  </section>
+  
+  <section class="section" style="padding: 3rem 0; background: var(--color-bg-tertiary);">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; text-align: center;">
+        <div>
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">100% Secure</h3>
+          <p style="font-size: 0.9rem; color: var(--color-text-secondary);">Your files never leave your device</p>
+        </div>
+        <div>
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⚡</div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">Instant Results</h3>
+          <p style="font-size: 0.9rem; color: var(--color-text-secondary);">No waiting for uploads or downloads</p>
+        </div>
+        <div>
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🆓</div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">Always Free</h3>
+          <p style="font-size: 0.9rem; color: var(--color-text-secondary);">No credit card or signup required</p>
+        </div>
+        <div>
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📱</div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">Mobile Friendly</h3>
+          <p style="font-size: 0.9rem; color: var(--color-text-secondary);">Works perfectly on all devices</p>
         </div>
       </div>
-    </section>
-
-    <section class="section container" style="padding: 4rem 1rem;">
-      <h2 style="text-align:center; margin-bottom: 2rem;">All Tools</h2>
-      <!-- Tool Grid -->
-      <div class="tool-grid" id="tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;"></div>
-    </section>
-  </div>
-
-  <!-- Tool View (Appears when clicking a tool) -->
-  <div class="container" id="tool-view" style="padding: 2rem 1rem; display: none;">
-    <button class="btn btn-secondary back-btn" id="back-btn" onclick="closeTool()">← Back to Tools</button>
-    <div class="tool-frame-container" id="tool-frame-container">
-      <iframe id="tool-frame" src=""></iframe>
     </div>
-  </div>
+  </section>
+  
+  <section class="section" style="background:var(--color-bg-secondary);">
+    <div class="container">
+      <div class="section-header">
+        <h2>How It Works</h2>
+        <p>Four simple steps. No signup. No nonsense.</p>
+      </div>
+      <div class="category-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));">
+        <div class="category-card" style="background:var(--color-bg);">
+          <div class="category-icon" style="background:var(--color-primary-light); color:var(--color-primary);">1</div>
+          <h3>Choose a Tool</h3>
+          <p>Pick from our growing library of 50+ tools across 10 categories.</p>
+        </div>
+        <div class="category-card" style="background:var(--color-bg);">
+          <div class="category-icon" style="background:var(--color-primary-light); color:var(--color-primary);">2</div>
+          <h3>Upload or Enter</h3>
+          <p>Drop your file or type text into the tool securely.</p>
+        </div>
+        <div class="category-card" style="background:var(--color-bg);">
+          <div class="category-icon" style="background:var(--color-primary-light); color:var(--color-primary);">3</div>
+          <h3>Process</h3>
+          <p>Configure options and hit the process button.</p>
+        </div>
+        <div class="category-card" style="background:var(--color-bg);">
+          <div class="category-icon" style="background:var(--color-primary-light); color:var(--color-primary);">4</div>
+          <h3>Download</h3>
+          <p>Get your result instantly. Files are never stored.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="max-width:1000px;">
+      <div class="section-header">
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know about ToolNova.</p>
+      </div>
+      
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;" class="faq-grid">
+        <details style="padding:1.5rem; background:var(--color-card); border:1px solid var(--color-border); border-radius:var(--radius-lg); cursor:pointer;">
+          <summary style="font-weight:700; font-size:1.05rem;">Is ToolNova really free?</summary>
+          <p style="margin-top:0.75rem; color:var(--color-text-secondary); line-height:1.6;">Yes. All tools are free to use without signup. Some advanced AI features may require a Pro plan in the future — but the core tools will always stay free.</p>
+        </details>
+        <details style="padding:1.5rem; background:var(--color-card); border:1px solid var(--color-border); border-radius:var(--radius-lg); cursor:pointer;">
+          <summary style="font-weight:700; font-size:1.05rem;">Are my files safe?</summary>
+          <p style="margin-top:0.75rem; color:var(--color-text-secondary); line-height:1.6;">Yes. Most tools process files locally in your browser. Nothing is uploaded. For AI tools, text is sent to our secure backend and not stored.</p>
+        </details>
+        <details style="padding:1.5rem; background:var(--color-card); border:1px solid var(--color-border); border-radius:var(--radius-lg); cursor:pointer;">
+          <summary style="font-weight:700; font-size:1.05rem;">Do I need to sign up?</summary>
+          <p style="margin-top:0.75rem; color:var(--color-text-secondary); line-height:1.6;">No. ToolNova works fully without any account. Signup is optional and only needed for premium features.</p>
+        </details>
+        <details style="padding:1.5rem; background:var(--color-card); border:1px solid var(--color-border); border-radius:var(--radius-lg); cursor:pointer;">
+          <summary style="font-weight:700; font-size:1.05rem;">Does it work on mobile?</summary>
+          <p style="margin-top:0.75rem; color:var(--color-text-secondary); line-height:1.6;">Absolutely. ToolNova is built mobile-first and works perfectly on Android, iPhone, tablets, laptops, and desktops.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
-  <div class="container" style="text-align: center; padding: 2rem;">
-    <p>© <span id="year"></span> ToolNova. All rights reserved.</p>
+  <div class="container">
+    <div class="footer-grid" style="grid-template-columns: 2fr 1fr 1fr 1fr 1fr;">
+      <div class="footer-col">
+        <a href="/" class="logo" style="margin-bottom:1rem;">
+          <span class="logo-mark">T</span>
+          <span>ToolNova</span>
+        </a>
+        <p style="font-size:0.9rem; color:var(--color-text-secondary); line-height:1.6; margin-bottom:1rem;">
+          Every tool you need. One powerful platform. Built for speed, privacy, and simplicity.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Popular</h4>
+        <ul>
+          <li><a href="/tools/pdf/merge-pdf.html">Merge PDF</a></li>
+          <li><a href="/tools/image/image-compressor.html">Image Compressor</a></li>
+          <li><a href="/tools/ai/ai-summarizer.html">AI Summarizer</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <ul>
+          <li><a href="/all-tools.html?category=pdf">PDF Tools</a></li>
+          <li><a href="/all-tools.html?category=image">Image Tools</a></li>
+          <li><a href="/all-tools.html?category=ai">AI Tools</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/pro.html">Go Pro</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="/privacy.html">Privacy</a></li>
+          <li><a href="/admin.html" style="color:var(--color-text-muted); font-size:0.8rem;">Admin</a></li>
+          <li><a href="/terms.html">Terms</a></li>
+          <li><a href="/contact.html">Help</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div style="border-top:1px solid var(--color-border); padding-top:2rem; margin-top:2rem; margin-bottom:2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <h4 style="font-size:1.1rem; margin-bottom:0.25rem;">Subscribe to our Newsletter</h4>
+        <p style="font-size:0.9rem; color:var(--color-text-secondary);">Get updates on new tools and features.</p>
+      </div>
+      <form style="display:flex; gap:0.5rem; flex:1; max-width:400px;" onsubmit="event.preventDefault(); alert('Subscribed successfully!'); this.reset();">
+        <input type="email" placeholder="Enter your email" required style="flex:1; padding:0.75rem 1rem; border-radius:var(--radius-md); border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text);">
+        <button type="submit" class="btn btn-primary">Subscribe</button>
+      </form>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> ToolNova. All rights reserved.</span>
+      <span>Made with ❤️ for the web</span>
+    </div>
   </div>
 </footer>
 
+<!-- Scripts -->
 <script src="/assets/js/tools-registry.js"></script>
 <script src="/assets/js/app.js"></script>
 <script src="/assets/js/icons.js"></script>
-
 <script>
-  // 1. Render Tools on Homepage
-  document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('year').textContent = new Date().getFullYear();
-    
-    const grid = document.getElementById('tools-grid');
-    // Show first 20 tools on homepage to avoid clutter
-    const tools = window.ToolNova.TOOLS.filter(t => t.status === 'ready').slice(0, 20);
-    
-    grid.innerHTML = tools.map(t => `
-      <a class="tool-card" href="#" onclick="openTool(event, '${t.category}', '${t.id}', '${t.name}')">
-        <div class="tool-icon">${t.icon}</div>
-        <h3>${t.name}</h3>
-        <p>${t.description}</p>
-        <div class="tool-meta" style="margin-top:auto;"><span class="badge badge-free">Ready</span></div>
-      </a>
-    `).join('');
-  });
+  document.addEventListener('DOMContentLoaded', function() {
+    const yearEl = document.getElementById('year');
+    if(yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // 2. Open Tool in Same Page (Iframe)
-  function openTool(event, category, id, name) {
-    event.preventDefault(); // Stop normal navigation
-    
-    // Hide home, show tool
-    document.getElementById('home-view').style.display = 'none';
-    document.getElementById('tool-view').style.display = 'block';
-    document.getElementById('back-btn').style.display = 'inline-block';
-    
-    // Load tool in iframe
-    const frame = document.getElementById('tool-frame');
-    frame.src = `/tools/${category}/${id}.html`;
-    
-    // Update URL without reloading
-    window.history.pushState({}, '', `/?tool=${id}`);
-    
-    // Update title
-    document.title = name + ' — ToolNova';
-  }
+    const catGrid = document.getElementById('category-grid');
+    if(catGrid && window.ToolNova) {
+      const counts = window.ToolNova.getCategoryCounts();
+      catGrid.innerHTML = window.ToolNova.CATEGORIES.map(cat => `
+        <a class="category-card" href="/all-tools.html?category=${cat.id}">
+          <div class="category-icon">${cat.icon}</div>
+          <h3>${cat.name}</h3>
+          <p>${counts[cat.id] || 0} tools available</p>
+        </a>
+      `).join('');
+    }
 
-  // 3. Close Tool and Go Back
-  function closeTool() {
-    document.getElementById('home-view').style.display = 'block';
-    document.getElementById('tool-view').style.display = 'none';
-    document.getElementById('back-btn').style.display = 'none';
-    document.getElementById('tool-frame').src = '';
+    const popGrid = document.getElementById('popular-grid');
+    if(popGrid && window.ToolNova) {
+      const popularIds = ['merge-pdf', 'images-to-pdf', 'image-compressor', 'word-counter', 'json-formatter', 'password-generator', 'qr-code-generator', 'ai-summarizer'];
+      popGrid.innerHTML = popularIds.map(id => {
+        const t = window.ToolNova.getToolById(id);
+        if(!t) return '';
+        const badge = t.status === 'ready' ? '<span class="badge badge-free">Ready</span>' : '<span class="badge badge-pro">Soon</span>';
+        return `
+          <a class="tool-card" href="/tools/${t.category}/${t.id}.html">
+            <div class="tool-icon">${t.icon}</div>
+            <h3>${t.name}</h3>
+            <p>${t.description}</p>
+            <div class="tool-meta" style="margin-top:auto;">${badge}</div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    const recentSection = document.getElementById('recent-tools-section');
+    const recentGrid = document.getElementById('recent-grid');
     
-    window.history.pushState({}, '', '/');
-    document.title = "ToolNova — Every Tool You Need.";
-  }
-</script>
-
-<!-- Supabase Auth Check (Pro Logic) -->
-<script>
-  const supabaseClient = supabase.createClient("https://vstehjndnusosehzjmab.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA");
-
-  supabaseClient.auth.getSession().then(({ data: { session } }) => {
-    if (session) {
-      document.getElementById('nav-auth-link').innerHTML = `<a href="/dashboard.html" style="color:var(--color-primary); font-weight:bold;">Dashboard</a>`;
+    if(recentSection && recentGrid && window.ToolNova) {
+      let recentIds = JSON.parse(localStorage.getItem('toolnova_recent') || '[]');
+      
+      if(recentIds.length > 0) {
+        recentSection.style.display = 'block';
+        recentGrid.innerHTML = recentIds.slice(0, 4).map(id => {
+          const t = window.ToolNova.getToolById(id);
+          if(!t) return '';
+          return `
+            <a class="tool-card" href="/tools/${t.category}/${t.id}.html">
+              <div class="tool-icon">${t.icon}</div>
+              <h3>${t.name}</h3>
+              <p>${t.description}</p>
+            </a>
+          `;
+        }).join('');
+      }
     }
   });
+</script>
+<style>
+  @media (max-width: 900px) {
+    .footer-grid { grid-template-columns: 1fr 1fr !important; }
+  }
+  @media (max-width: 768px) {
+    .faq-grid { grid-template-columns: 1fr !important; }
+    .footer-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+
+<!-- Auth Logic -->
+<script>
+(function () {
+  const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
+  const CREATOR_EMAIL = "salahuddinranu@gmail.com";
+
+  document.addEventListener("DOMContentLoaded", async function() {
+    try {
+      if (!window.supabase) return;
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data } = await client.auth.getSession();
+      const session = data.session;
+      if (!session) return;
+
+      const email = (session.user.email || "").trim().toLowerCase();
+      const isCreator = email === CREATOR_EMAIL;
+
+      const { data: profile } = await client.from("profiles").select("is_pro").eq("id", session.user.id).maybeSingle();
+      const isPro = isCreator || profile?.is_pro === true;
+
+      const login = document.getElementById("nav-auth-link");
+      const mobileLogin = document.getElementById("mobile-login-link");
+      if (login) login.style.display = "none";
+      if (mobileLogin) mobileLogin.style.display = "none";
+
+      const proLink = document.getElementById("nav-pro-link");
+      const mobileProLink = document.getElementById("mobile-pro-link");
+      if (proLink) proLink.style.display = "none";
+      if (mobileProLink) mobileProLink.style.display = "none";
+
+      const nav = document.querySelector(".nav-links");
+      if (nav && !document.getElementById("nav-dash")) {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="/dashboard.html" id="nav-dash" style="font-weight:bold; color:var(--color-primary);">Dashboard</a>`;
+        nav.appendChild(li);
+      }
+
+      const mobileMenu = document.getElementById("mobile-menu");
+      if (mobileMenu && !document.getElementById("mobile-dash")) {
+        const a = document.createElement("a");
+        a.href = "/dashboard.html";
+        a.id = "mobile-dash";
+        a.textContent = "Dashboard";
+        a.style.fontWeight = "bold";
+        a.style.color = "var(--color-primary)";
+        mobileMenu.appendChild(a);
+      }
+
+      const actions = document.querySelector(".nav-actions");
+      if (actions && !document.getElementById("header-dash-btn")) {
+        const btn = document.createElement("a");
+        btn.id = "header-dash-btn";
+        btn.href = "/dashboard.html";
+        btn.className = "btn btn-primary";
+        btn.style.padding = "0.4rem 0.8rem";
+        btn.style.fontSize = "0.85rem";
+        btn.textContent = "Dashboard";
+        actions.prepend(btn);
+      }
+
+      const footerAdmin = document.querySelector('.footer-col a[href="/admin.html"]');
+      if (footerAdmin) {
+        footerAdmin.closest("li").style.display = isCreator ? "" : "none";
+      }
+
+    } catch (error) {
+      console.error("Auth Error:", error);
+    }
+  });
+})();
+</script>
+
+<!-- PWA INSTALL LOGIC -->
+<script>
+  let deferredPrompt;
+  const pwaBanner = document.getElementById('pwa-banner');
+  const installBtn = document.getElementById('install-btn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if(window.innerWidth <= 768 && pwaBanner) {
+      pwaBanner.style.display = 'flex';
+    }
+  });
+
+  if(installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted' && pwaBanner) {
+          pwaBanner.style.display = 'none';
+        }
+        deferredPrompt = null;
+      } else {
+        alert("App install karne ke liye browser menu (3 dots) se 'Add to Home Screen' par click karein.");
+      }
+    });
+  }
 </script>
 </body>
 </html>
