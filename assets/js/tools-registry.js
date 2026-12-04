@@ -27,7 +27,12 @@ const TOOLS = [
   { id: 'pdf-page-counter', name: 'PDF Page Counter', category: 'pdf', description: 'Count pages in a PDF.', icon: '🔢', tags: ['pages'], type: 'client', status: 'ready' },
   { id: 'pdf-to-word', name: 'PDF to Word', category: 'pdf', description: 'Convert PDF to Word document.', icon: '📝', tags: ['pdf', 'word'], type: 'client', status: 'ready' },
   { id: 'word-to-pdf', name: 'Word to PDF', category: 'pdf', description: 'Convert Word documents to PDF.', icon: '📄', tags: ['word', 'pdf'], type: 'client', status: 'ready' },
+// CATEGORIES array mein add karein:
+{ id: 'qr', name: 'QR & Barcode', icon: '📱' },
 
+// TOOLS mein QR tools ki category 'qr' kar dein:
+ { id: 'qr-code-generator', name: 'QR Code Generator', category: 'qr', description: 'Generate QR codes.', icon: '📱', tags: ['qr'], type: 'client', status: 'ready' },
+ { id: 'image-to-qr', name: 'Image to QR Code', category: 'qr', description: 'Upload an image and generate a shareable QR code.', icon: '📱', tags: ['image', 'qr', 'upload'], type: 'client', status: 'ready' },
   // IMAGE TOOLS
   { id: 'image-compressor', name: 'Image Compressor', category: 'image', description: 'Compress images to any size.', icon: '🗜️', tags: ['shrink'], type: 'client', status: 'ready' },
   { id: 'image-resizer', name: 'Image Resizer', category: 'image', description: 'Resize images to exact dimensions.', icon: '📐', tags: ['scale'], type: 'client', status: 'ready' },
@@ -37,7 +42,7 @@ const TOOLS = [
   { id: 'grayscale-converter', name: 'Grayscale Converter', category: 'image', description: 'Convert image to black and white.', icon: '⬛', tags: ['b&w', 'grayscale'], type: 'client', status: 'ready' },
   { id: 'image-to-base64', name: 'Image to Base64', category: 'image', description: 'Convert images to Base64.', icon: '🖼️', tags: ['image', 'base64'], type: 'client', status: 'ready' },
   { id: 'heic-to-jpg', name: 'HEIC to JPG', category: 'image', description: 'Convert iPhone HEIC images to JPG.', icon: '📱', tags: ['heic', 'jpg'], type: 'client', status: 'ready' },
-  { id: 'image-to-qr', name: 'Image to QR Code', category: 'image', description: 'Upload an image and generate a shareable QR code.', icon: '📱', tags: ['image', 'qr', 'upload'], type: 'client', status: 'ready' },
+ 
 
   // VIDEO TOOLS
   { id: 'youtube-video-downloader', name: 'YouTube Video Downloader', category: 'video', description: 'Download YouTube videos in MP4 or MP3.', icon: '📥', tags: ['youtube', 'download', 'video', 'mp3', 'mp4'], type: 'server', status: 'ready' },
@@ -105,7 +110,7 @@ const TOOLS = [
   { id: 'file-hash', name: 'File Hash', category: 'security', description: 'Generate file hashes.', icon: '#️⃣', tags: ['sha256', 'file-hash'], type: 'client', status: 'ready' },
   { id: 'random-name-generator', name: 'Random Name Generator', category: 'security', description: 'Generate random names.', icon: '👤', tags: ['name'], type: 'client', status: 'ready' },
   { id: 'random-number-generator', name: 'Random Number', category: 'security', description: 'Generate random numbers.', icon: '🎲', tags: ['random'], type: 'client', status: 'ready' },
-  { id: 'qr-code-generator', name: 'QR Code Generator', category: 'security', description: 'Generate QR codes.', icon: '📱', tags: ['qr'], type: 'client', status: 'ready' },
+ 
   { id: 'dice-roller', name: 'Dice Roller', category: 'security', description: 'Roll virtual dice.', icon: '🎲', tags: ['dice', 'game'], type: 'client', status: 'ready' },
   { id: 'random-color-generator', name: 'Random Color Generator', category: 'security', description: 'Generate random colors.', icon: '🌈', tags: ['random', 'color'], type: 'client', status: 'ready' },
   { id: 'random-string-generator', name: 'Random String Generator', category: 'security', description: 'Generate random strings.', icon: '🔤', tags: ['random'], type: 'client', status: 'ready' },
