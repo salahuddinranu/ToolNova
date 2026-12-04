@@ -6,19 +6,15 @@
 <main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
   <h1>IP Address Lookup</h1>
   <button class="btn btn-primary" onclick="lookup()" style="margin-bottom:2rem;">Find My IP</button>
-  <div id="result" style="background:var(--color-card); padding:2rem; border-radius:12px; text-align:left; display:none;"></div>
+  <div id="res" style="text-align:left;background:var(--color-bg-secondary);padding:1.5rem;border-radius:12px;display:none;"></div>
 </main>
 <script>
   async function lookup() {
-    const res = await fetch('https://ipapi.co/json/');
+    const res = await fetch('https://ipwho.is/');
     const data = await res.json();
-    document.getElementById('result').style.display = 'block';
-    document.getElementById('result').innerHTML = `
-      <p><strong>IP:</strong> ${data.ip}</p>
-      <p><strong>City:</strong> ${data.city}</p>
-      <p><strong>Country:</strong> ${data.country_name}</p>
-      <p><strong>ISP:</strong> ${data.org}</p>
-    `;
+    if(!data.success) return alert("Could not fetch IP.");
+    document.getElementById('res').style.display = 'block';
+    document.getElementById('res').innerHTML = `<p><strong>IP:</strong> ${data.ip}</p><p><strong>City:</strong> ${data.city}</p><p><strong>Country:</strong> ${data.country}</p><p><strong>ISP:</strong> ${data.connection.isp}</p>`;
   }
 </script>
 </body></html>
