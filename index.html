@@ -449,17 +449,7 @@
         mobileMenu.appendChild(a);
       }
 
-      const actions = document.querySelector(".nav-actions");
-      if (actions && !document.getElementById("header-dash-btn")) {
-        const btn = document.createElement("a");
-        btn.id = "header-dash-btn";
-        btn.href = "/dashboard.html";
-        btn.className = "btn btn-primary";
-        btn.style.padding = "0.4rem 0.8rem";
-        btn.style.fontSize = "0.85rem";
-        btn.textContent = "Dashboard";
-        actions.prepend(btn);
-      }
+     
 
       const footerAdmin = document.querySelector('.footer-col a[href="/admin.html"]');
       if (footerAdmin) {
