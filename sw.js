@@ -1,9 +1,8 @@
-const CACHE_NAME = 'toolnova-v8';
+const CACHE_NAME = 'toolnova-v9';
 const urlsToCache = [
   '/',
   '/index.html',
   '/all-tools.html',
-  '/pro.html',
   '/assets/css/style.css',
   '/assets/js/app.js',
   '/assets/js/theme.js',
@@ -19,8 +18,15 @@ self.addEventListener('install', event => {
 
 self.addEventListener('fetch', event => {
   event.respondWith(
-    caches.match(event.request).then(response => {
-      return response || fetch(event.request);
+    fetch(event.request).then(response => {
+      // Internet se nayi file aayi, usay cache mein save karein
+      return caches.open(CACHE_NAME).then(cache => {
+        cache.put(event.request, response.clone());
+        return response;
+      });
+    }).catch(() => {
+      // Agar internet nahi hai, to cache se purani file dikhayein
+      return caches.match(event.request);
     })
   );
 });
