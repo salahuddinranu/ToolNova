@@ -1,46 +1,64 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head><meta charset="UTF-8" /><title>Text to Handwriting — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<head><meta charset="UTF-8" /><title>Handwriting — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
-<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+<main class="container" style="max-width:800px;padding:3rem 1rem;">
   <h1>Text to Handwriting</h1>
-  <textarea id="text-input" style="width:100%;height:150px;padding:1rem;border-radius:8px;margin-bottom:1rem;" placeholder="Enter text..."></textarea>
-  <button class="btn btn-primary" onclick="generate()">Generate Image</button>
-  <div id="result" style="margin-top:2rem;"></div>
+  <textarea id="text" style="width:100%;height:100px;padding:1rem;margin-bottom:1rem;"></textarea>
+  <div style="display:flex;gap:1rem;margin-bottom:1rem;">
+    <select id="style" style="flex:1;padding:0.8rem;">
+      <option value="'Comic Sans MS', cursive">Style 1 (Casual)</option>
+      <option value="'Brush Script MT', cursive">Style 2 (Brush)</option>
+      <option value="'Courier New', monospace">Style 3 (Typewriter)</option>
+      <option value="'Arial', sans-serif">Style 4 (Clean)</option>
+    </select>
+    <select id="page" style="flex:1;padding:0.8rem;">
+      <option value="white">White Page</option>
+      <option value="lined">Lined Paper</option>
+      <option value="grid">Grid Paper</option>
+    </select>
+  </div>
+  <button onclick="generate()" class="btn btn-primary" style="width:100%;">Generate Image</button>
+  <div id="out" style="margin-top:2rem;"></div>
 </main>
 <script>
   function generate() {
-    const text = document.getElementById('text-input').value;
-    if(!text) return alert("Enter some text.");
+    const text = document.getElementById('text').value;
+    const font = document.getElementById('style').value;
+    const page = document.getElementById('page').value;
+    if(!text) return alert("Enter text.");
     
     const canvas = document.createElement('canvas');
     canvas.width = 800; canvas.height = 600;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, 800, 600);
-    ctx.font = '30px "Comic Sans MS", cursive, sans-serif';
+    
+    // Background
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,800,600);
+    if(page === 'lined') {
+      ctx.strokeStyle = '#e0e0e0'; ctx.lineWidth = 1;
+      for(let y=50; y<600; y+=40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(800,y); ctx.stroke(); }
+    } else if(page === 'grid') {
+      ctx.strokeStyle = '#e0e0e0'; ctx.lineWidth = 1;
+      for(let i=0; i<800; i+=40) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,600); ctx.stroke(); }
+      for(let i=0; i<600; i+=40) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(800,i); ctx.stroke(); }
+    }
+
+    ctx.font = '30px ' + font;
     ctx.fillStyle = '#000';
     
-    // Simple word wrap logic
     const words = text.split(' ');
-    let line = '';
-    let y = 50;
+    let line = ''; let y = 60;
     for(let i=0; i<words.length; i++) {
-      const testLine = line + words[i] + ' ';
-      const metrics = ctx.measureText(testLine);
-      if(metrics.width > 750 && i > 0) {
-        ctx.fillText(line, 20, y);
-        line = words[i] + ' ';
-        y += 40;
-      } else {
-        line = testLine;
-      }
+      const test = line + words[i] + ' ';
+      if(ctx.measureText(test).width > 750 && i > 0) {
+        ctx.fillText(line, 20, y); line = words[i] + ' '; y += 40;
+      } else { line = test; }
     }
     ctx.fillText(line, 20, y);
 
     const url = canvas.toDataURL('image/png');
-    document.getElementById('result').innerHTML = `<img src="${url}" style="max-width:100%; border:1px solid #ccc; margin-bottom:1rem;"><br><a href="${url}" download="handwriting.png" class="btn btn-secondary">Download Image</a>`;
+    document.getElementById('out').innerHTML = `<img src="${url}" style="max-width:100%;border:1px solid #ccc;margin-bottom:1rem;"><br><a href="${url}" download="handwriting.png" class="btn btn-secondary">Download</a>`;
   }
 </script>
 </body></html>
