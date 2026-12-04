@@ -126,14 +126,32 @@
 
     renderUsers(profiles);
   }
-async function loadVisitors() {
-  const { data: logs } = await supabaseClient.from('visitor_logs').select('*').order('visit_time', { ascending: false }).limit(50);
-  const tbody = document.getElementById('visitor-list');
-  tbody.innerHTML = '';
-  logs.forEach(log => {
-    tbody.innerHTML += `<tr><td>${log.email}</td><td>${log.ip_address}</td><td>${new Date(log.visit_time).toLocaleString()}</td></tr>`;
-  });
-}
+  async function loadVisitors() {
+    const { data: logs } = await supabaseClient.from('visitor_logs').select('*').order('visit_time', { ascending: false }).limit(100);
+    
+    const tbody = document.getElementById('visitor-list');
+    if(!tbody) return;
+    tbody.innerHTML = '';
+    
+    let todayCount = 0;
+    let today = new Date().toDateString();
+
+    logs.forEach(log => {
+      const logDate = new Date(log.visit_time);
+      if(logDate.toDateString() === today) todayCount++;
+      
+      tbody.innerHTML += `
+        <tr>
+          <td>${log.email || 'Guest'}</td>
+          <td>${log.ip_address}</td>
+          <td>${logDate.toLocaleTimeString()} - ${logDate.toLocaleDateString()}</td>
+        </tr>
+      `;
+    });
+
+    document.getElementById('total-visits').textContent = logs.length;
+    document.getElementById('today-visits').textContent = todayCount;
+  }
   function renderUsers(profiles) {
     const tbody = document.getElementById('user-list');
     tbody.innerHTML = '';
