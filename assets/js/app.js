@@ -553,3 +553,17 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
+// Auto-scroll to tools section on load
+document.addEventListener('DOMContentLoaded', () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const category = urlParams.get('category');
+  
+  if(category && window.location.pathname.includes('all-tools')) {
+    const grid = document.getElementById('tools-grid');
+    if(grid) {
+      setTimeout(() => {
+        grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+    }
+  }
+});
