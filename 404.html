@@ -1,14 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <title>Page Not Found</title>
-  <script>
-    // User ko foran homepage par bhej dein
-    window.location.href = "/";
-  </script>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found — ToolNova</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="/assets/js/theme.js"></script>
 </head>
-<body>
-  <p>Redirecting to homepage...</p>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center;">
+  <div>
+    <h1 style="font-size:6rem; color:var(--color-primary); margin-bottom:0;">404</h1>
+    <h2 style="font-size:1.5rem; margin-bottom:1rem;">Oops! Page not found.</h2>
+    <p style="color:var(--color-text-secondary); margin-bottom:2rem;">The page you are looking for might have been removed or is temporarily unavailable.</p>
+    <a href="/" class="btn btn-primary">Go to Homepage</a>
+  </div>
 </body>
 </html>
