@@ -1,44 +1,78 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head><meta charset="UTF-8" /><title>Image to QR — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image to QR Code — ToolNova</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="/assets/js/theme.js"></script>
+  <script src="/assets/js/app.js" defer></script>
+</head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
 <main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
   <h1>Image to QR Code</h1>
-  <input type="file" id="img-file" accept="image/*" style="margin-bottom:1.5rem;">
-  <button class="btn btn-primary" onclick="generateQR()" style="width:100%;">Generate QR</button>
-  <div id="qr-result" style="display:none;margin-top:2rem;">
-    <img id="qr-img" style="max-width:250px;border-radius:12px;">
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Upload an image. The QR will contain a link to view the image.</p>
+  
+  <input type="file" id="img-file" accept="image/*" style="margin-bottom:1.5rem; display:block; margin:0 auto; padding:1rem; border:1px dashed var(--color-border); border-radius:8px;">
+  
+  <button class="btn btn-primary" onclick="generateQR()" style="width:100%;" id="gen-btn">Generate QR</button>
+  <p id="status" style="margin-top:1rem; font-weight:bold; color:var(--color-primary);"></p>
+
+  <div id="qr-result" style="display:none; margin-top:2rem; background:var(--color-card); padding:1.5rem; border-radius:12px; border:1px solid var(--color-border);">
+    <img id="qr-img" style="max-width:250px; border-radius:12px;" />
     <br><br>
-    <a id="download-qr" class="btn btn-secondary" download="qr.png">Download QR</a>
+    <a id="download-qr" class="btn btn-secondary" download="qr-code.png">Download QR</a>
   </div>
 </main>
+
 <script>
-  function generateQR() {
+  async function generateQR() {
     const file = document.getElementById('img-file').files[0];
-    if(!file) return alert("Select image first.");
-    
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const maxSize = 150; // 150x150 is best for QR
-        let w = img.width, h = img.height;
-        if (w > h) { h *= maxSize / w; w = maxSize; } else { w *= maxSize / h; h = maxSize; }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        
-        const base64 = canvas.toDataURL('image/jpeg', 0.5); // Quality 50% to keep size low
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(base64)}`;
-        
-        document.getElementById('qr-img').src = qrUrl;
-        document.getElementById('download-qr').href = qrUrl;
-        document.getElementById('qr-result').style.display = 'block';
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+    if(!file) return alert("Select an image first.");
+
+    const btn = document.getElementById('gen-btn');
+    const status = document.getElementById('status');
+    btn.disabled = true; btn.textContent = "Processing...";
+    status.textContent = "Uploading image...";
+
+    try {
+      // 1. Image ko 0x0 API (Temporary Free Host) par upload karein
+      const formData = new FormData();
+      formData.append('file', file);
+
+      // Hum 'tmpfiles.org' use kar rahe hain jo free hai
+      const uploadRes = await fetch('https://tmpfiles.org/api/v1/upload', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const uploadData = await uploadRes.json();
+      
+      if(!uploadData.data || !uploadData.data.url) {
+        throw new Error("Upload failed. Try a smaller image.");
+      }
+
+      // 2. Direct link nikaalein (Tmpfiles URL ko direct image URL mein badalna)
+      // Original: https://tmpfiles.org/12345/image.jpg
+      // Direct: https://tmpfiles.org/dl/12345/image.jpg
+      const directLink = uploadData.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+
+      // 3. QR Code generate karein
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(directLink)}`;
+      
+      document.getElementById('qr-img').src = qrUrl;
+      document.getElementById('download-qr').href = qrUrl;
+      document.getElementById('qr-result').style.display = 'block';
+      
+      status.textContent = "✅ QR Generated! Scan to view image.";
+      status.style.color = "var(--color-success)";
+
+    } catch (err) {
+      status.textContent = "❌ " + err.message;
+      status.style.color = "var(--color-error)";
+    } finally {
+      btn.disabled = false; btn.textContent = "Generate QR";
+    }
   }
 </script>
 </body></html>
