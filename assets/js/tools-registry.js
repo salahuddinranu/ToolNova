@@ -31,8 +31,8 @@ const TOOLS = [
 { id: 'qr', name: 'QR & Barcode', icon: '📱' },
 
 // TOOLS mein QR tools ki category 'qr' kar dein:
- { id: 'qr-code-generator', name: 'QR Code Generator', category: 'qr', description: 'Generate QR codes.', icon: '📱', tags: ['qr'], type: 'client', status: 'ready' },
- { id: 'image-to-qr', name: 'Image to QR Code', category: 'qr', description: 'Upload an image and generate a shareable QR code.', icon: '📱', tags: ['image', 'qr', 'upload'], type: 'client', status: 'ready' },
+ { id: 'qr-code-generator', name: 'QR Code Generator', category: 'image', description: 'Generate QR codes.', icon: '📱', tags: ['qr'], type: 'client', status: 'ready' },
+ { id: 'image-to-qr', name: 'Image to QR Code', category: 'image', description: 'Upload an image and generate a shareable QR code.', icon: '📱', tags: ['image', 'qr', 'upload'], type: 'client', status: 'ready' },
   // IMAGE TOOLS
   { id: 'image-compressor', name: 'Image Compressor', category: 'image', description: 'Compress images to any size.', icon: '🗜️', tags: ['shrink'], type: 'client', status: 'ready' },
   { id: 'image-resizer', name: 'Image Resizer', category: 'image', description: 'Resize images to exact dimensions.', icon: '📐', tags: ['scale'], type: 'client', status: 'ready' },
