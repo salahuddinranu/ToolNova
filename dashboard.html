@@ -2,21 +2,43 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Account Settings — ToolNova</title>
+  <title>Account Dashboard — ToolNova</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
   <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script><script src="/assets/js/icons.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    .dash-wrapper { max-width: 1000px; margin: 3rem auto; padding: 0 1.5rem; }
-    .settings-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm); }
-    .avatar-upload { position: relative; width: 100px; height: 100px; margin: 0 auto 1rem auto; }
-    .avatar-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--color-primary); background: var(--color-bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; color: var(--color-primary); }
-    .avatar-edit { position: absolute; bottom: 0; right: 0; background: var(--color-primary); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid var(--color-bg); }
-    .input-group { margin-bottom: 1.5rem; }
-    .input-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--color-text); }
-    .input-group input { width: 100%; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); font-size: 1rem; }
-    .btn-save { background: var(--color-primary); color: white; padding: 0.8rem 2rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    .btn-save:hover { opacity: 0.9; }
+    /* Modern Dashboard CSS */
+    .dash-wrapper { max-width: 1100px; margin: 3rem auto; padding: 0 1.5rem; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+    
+    .profile-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 20px; padding: 2.5rem 2rem; text-align: center; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
+    .profile-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 100px; background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); z-index: 0; }
+    
+    .avatar-container { position: relative; width: 110px; height: 110px; margin: 0 auto 1rem auto; z-index: 1; }
+    .avatar { width: 110px; height: 110px; border-radius: 50%; background: var(--color-bg-secondary); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; overflow: hidden; background-size: cover; background-position: center; border: 4px solid var(--color-card); box-shadow: var(--shadow-md); }
+    .avatar-upload-btn { position: absolute; bottom: 0; right: 0; background: var(--color-primary); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid var(--color-card); transition: 0.2s; }
+    .avatar-upload-btn:hover { transform: scale(1.1); }
+    
+    .creator-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 0.25rem 0.8rem; border-radius: 999px; font-size: 0.75rem; font-weight: 800; display: inline-block; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.4); }
+    .pro-badge { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; padding: 0.25rem 0.8rem; border-radius: 999px; font-size: 0.75rem; font-weight: 800; display: inline-block; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 10px rgba(139, 92, 246, 0.4); }
+    
+    .dash-section { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm); }
+    .section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; }
+    
+    .input-field { width: 100%; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); margin-bottom: 1rem; font-family: inherit; transition: 0.2s; }
+    .input-field:focus { border-color: var(--color-primary); outline: none; box-shadow: 0 0 0 3px var(--color-primary-light); }
+    
+    .btn-save { background: var(--color-primary); color: white; padding: 0.8rem 2rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; width: 100%; }
+    .btn-save:hover { background: var(--color-primary-hover); }
+    
+    .pro-feature-list { list-style: none; padding: 0; margin: 0 0 1.5rem 0; }
+    .pro-feature-list li { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; font-size: 0.95rem; color: var(--color-text-secondary); }
+    .pro-feature-list li strong { color: var(--color-text); }
+    
+    .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-box { background: var(--color-bg-secondary); padding: 1rem; border-radius: 12px; border: 1px solid var(--color-border); text-align: center; }
+    .stat-box h4 { font-size: 1.5rem; margin: 0; color: var(--color-primary); }
+    .stat-box p { font-size: 0.8rem; color: var(--color-text-muted); margin: 0; }
   </style>
 </head>
 <body>
@@ -26,71 +48,87 @@
   <div id="loading" style="text-align:center; padding:4rem; font-weight:bold; color:var(--color-primary);">Loading profile...</div>
   
   <div id="dash-content" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+    
+    <div class="dash-header">
       <h1 style="font-size:1.8rem; margin:0;">Account Settings</h1>
-      <!-- TOOLNOVA MEMBERSHIP & CREATOR STATUS -->
-<div id="account-status" class="settings-card"
-     style="text-align:center;">
-
-  <div id="creator-status" style="display:none;">
-    <h2 style="color:var(--color-primary);">
-      👑 Creator · ToolNova
-    </h2>
-    <p>Platform Owner</p>
-    <a href="/admin"
-       class="btn btn-primary"
-       style="display:inline-block;margin-top:12px;">
-       Open Admin Portal
-    </a>
-  </div>
-
-  <div id="pro-status" style="display:none;">
-    <h2 style="color:#d97706;">⭐ Pro Member</h2>
-    <p>Your Pro membership is active.</p>
-  </div>
-
-  <div id="free-status" style="display:none;">
-    <h2>Free Member</h2>
-    <a href="/pro.html" class="btn btn-primary">
-      Upgrade to Pro
-    </a>
-  </div>
-</div>
       <button onclick="logout()" class="btn btn-secondary" style="padding:0.6rem 1.5rem;">Log Out</button>
     </div>
 
-    <!-- Profile Picture & Info -->
-    <div class="settings-card" style="text-align:center;">
-      <div class="avatar-upload">
-        <div class="avatar-img" id="avatar-display">U</div>
-        <label class="avatar-edit" for="avatar-input" title="Change Picture">
-          📷
-          <input type="file" id="avatar-input" accept="image/*" style="display:none;" onchange="uploadAvatar()">
-        </label>
-      </div>
-      <h2 style="font-size:1.3rem; margin-bottom:0.25rem;" id="user-name-display">User Name</h2>
-      <p style="color:var(--color-text-muted); font-size:0.9rem;" id="user-email-display"></p>
-    </div>
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;" class="dash-grid">
+      
+      <!-- Left Sidebar -->
+      <div>
+        <div class="profile-card">
+          <div class="avatar-container">
+            <div class="avatar" id="user-avatar">U</div>
+            <label class="avatar-upload-btn" for="avatar-upload" title="Change Picture">
+              📷
+              <input type="file" id="avatar-upload" accept="image/*" style="display: none;" onchange="uploadAvatar()">
+            </label>
+          </div>
+          
+          <div id="creator-tag" style="display:none;" class="creator-badge">👑 Creator of ToolNova</div>
+          <div id="pro-tag" style="display:none;" class="pro-badge">⭐ Pro Member</div>
+          <div id="free-tag" style="display:none;" class="badge badge-free" style="background:var(--color-bg-tertiary); color:var(--color-text-muted);">Free Plan</div>
+          
+          <h2 style="font-size: 1.3rem; margin-bottom: 0.25rem; font-weight: 700; margin-top: 0.5rem;" id="user-name">User Name</h2>
+          <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 0;" id="user-email"></p>
+        </div>
 
-    <!-- Edit Name -->
-    <div class="settings-card">
-      <h3 style="font-size:1.1rem; margin-bottom:1.5rem;">Profile Information</h3>
-      <div class="input-group">
-        <label>Display Name</label>
-        <input type="text" id="input-name" placeholder="Enter your name">
+        <!-- Admin Portal Card (Only for Creator) -->
+        <div id="admin-card" style="display:none; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px; padding: 1.5rem; margin-top: 1.5rem; box-shadow: var(--shadow-sm);">
+          <h3 style="font-size:1.1rem; margin-bottom:1rem; color:var(--color-text);">Admin Controls</h3>
+          <div class="admin-stats">
+            <div class="stat-box"><h4 id="total-visits">0</h4><p>Total Visits</p></div>
+            <div class="stat-box"><h4 id="today-visits">0</h4><p>Today</p></div>
+          </div>
+          <a href="/admin.html" class="btn btn-primary" style="width:100%; font-size:0.9rem;">Go to Admin Portal</a>
+        </div>
       </div>
-      <button class="btn-save" onclick="updateName()">Save Name</button>
-    </div>
 
-    <!-- Change Password -->
-    <div class="settings-card">
-      <h3 style="font-size:1.1rem; margin-bottom:1.5rem;">Security</h3>
-      <div class="input-group">
-        <label>New Password</label>
-        <input type="password" id="input-pass" placeholder="Min 6 characters">
+      <!-- Right Main Area -->
+      <div>
+        <!-- Pro Features / Upsell Section -->
+        <div id="pro-upsell" class="dash-section" style="display:none; background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(6,182,212,0.1)); border-color: var(--color-primary);">
+          <h3 class="section-title" style="color:var(--color-primary); border-bottom-color: rgba(99,102,241,0.3);">🚀 Upgrade to Pro</h3>
+          <p style="font-size:0.9rem; color:var(--color-text-secondary); margin-bottom:1rem;">Unlock premium features and take your workflow to the next level.</p>
+          <ul class="pro-feature-list">
+            <li>✅ <strong>Offline Mode:</strong> Use all tools without internet.</li>
+            <li>✅ <strong>Unlimited File Sizes:</strong> No 10MB limits.</li>
+            <li>✅ <strong>Ad-Free Experience:</strong> Focus on your work.</li>
+            <li>✅ <strong>Priority Support:</strong> Get help faster.</li>
+          </ul>
+          <a href="/pro.html" class="btn btn-primary" style="width:100%;">Get Pro Now</a>
+        </div>
+
+        <!-- Install App Section -->
+        <div class="dash-section">
+          <h3 class="section-title">📱 ToolNova App</h3>
+          <p style="font-size:0.9rem; color:var(--color-text-secondary); margin-bottom:1rem;">Install the app on your phone for lightning-fast access and offline usage.</p>
+          <button onclick="installApp()" class="btn btn-secondary" style="width:100%; font-weight:600;">Install / Download App</button>
+        </div>
+
+        <!-- Profile Info -->
+        <div class="dash-section">
+          <h3 class="section-title">👤 Profile Information</h3>
+          <div class="input-group">
+            <label style="font-size:0.9rem; font-weight:600; margin-bottom:0.5rem; display:block;">Display Name</label>
+            <input type="text" id="edit-name" class="input-field" placeholder="Enter your name">
+          </div>
+          <button class="btn-save" onclick="updateName()">Save Name</button>
+        </div>
+
+        <!-- Security -->
+        <div class="dash-section">
+          <h3 class="section-title">🔒 Security & Password</h3>
+          <div class="input-group">
+            <label style="font-size:0.9rem; font-weight:600; margin-bottom:0.5rem; display:block;">New Password</label>
+            <input type="password" id="new-pass" class="input-field" placeholder="Enter new password (min 6 chars)">
+          </div>
+          <button class="btn-save" onclick="updatePassword()">Update Password</button>
+          <p id="pass-msg" style="margin-top: 1rem; font-size: 0.9rem; font-weight: 600;"></p>
+        </div>
       </div>
-      <button class="btn-save" onclick="updatePassword()">Update Password</button>
-      <p id="pass-msg" style="margin-top:1rem; font-size:0.9rem; font-weight:600;"></p>
     </div>
   </div>
 </main>
@@ -98,6 +136,7 @@
 <script>
   const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
+  const ADMIN_EMAIL = "salahuddinranu@gmail.com";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   let currentUser = null;
 
@@ -108,8 +147,9 @@
 
     currentUser = session.user;
     document.getElementById('dash-content').style.display = 'block';
-    document.getElementById('user-email-display').textContent = currentUser.email;
+    document.getElementById('user-email').textContent = currentUser.email;
 
+    // Fetch Profile
     let { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
     
     if (!profile) {
@@ -118,73 +158,73 @@
     }
 
     if (profile) {
-      document.getElementById('user-name-display').textContent = profile.full_name || currentUser.email.split('@')[0];
-      document.getElementById('input-name').value = profile.full_name || '';
+      document.getElementById('user-name').textContent = profile.full_name || currentUser.email.split('@')[0];
+      document.getElementById('edit-name').value = profile.full_name || '';
       
       if (profile.avatar_url) {
-        document.getElementById('avatar-display').style.backgroundImage = `url(${profile.avatar_url})`;
-        document.getElementById('avatar-display').textContent = '';
-        document.getElementById('avatar-display').style.backgroundSize = 'cover';
+        document.getElementById('user-avatar').style.backgroundImage = `url(${profile.avatar_url})`;
+        document.getElementById('user-avatar').textContent = '';
       } else {
-        document.getElementById('avatar-display').textContent = (profile.full_name || 'U').charAt(0).toUpperCase();
+        document.getElementById('user-avatar').textContent = document.getElementById('user-name').textContent.charAt(0).toUpperCase();
+      }
+
+      // Determine Role
+      if (currentUser.email === ADMIN_EMAIL) {
+        document.getElementById('creator-tag').style.display = 'inline-block';
+        document.getElementById('admin-card').style.display = 'block';
+        loadAdminStats(); // Load visitors count
+      } else if (profile.is_pro) {
+        document.getElementById('pro-tag').style.display = 'inline-block';
+      } else {
+        document.getElementById('free-tag').style.display = 'inline-block';
+        document.getElementById('pro-upsell').style.display = 'block'; // Show upsell only to free users
       }
     }
   }
 
+  // Admin Stats Logic
+  async function loadAdminStats() {
+    const { data: logs } = await supabaseClient.from('visitor_logs').select('visit_time');
+    if(logs) {
+      document.getElementById('total-visits').textContent = logs.length;
+      let todayCount = 0;
+      const today = new Date().toDateString();
+      logs.forEach(log => {
+        if(new Date(log.visit_time).toDateString() === today) todayCount++;
+      });
+      document.getElementById('today-visits').textContent = todayCount;
+    }
+  }
+
+  // Upload Avatar
   window.uploadAvatar = async function() {
-    const file = document.getElementById('avatar-input').files[0];
+    const file = document.getElementById('avatar-upload').files[0];
     if(!file) return;
-
+    
     const fileExt = file.name.split('.').pop();
-    const filePath = `${currentUser.id}.${fileExt}`; // Unique path per user
+    const filePath = `${currentUser.id}.${fileExt}`;
 
-    // Upload to Supabase Storage
-    const { error: uploadError } = await supabaseClient.storage
-      .from('avatars')
-      .upload(filePath, file, { upsert: true });
-
+    const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(filePath, file, { upsert: true });
     if (uploadError) return alert("Upload failed: " + uploadError.message);
 
-    // Get Public URL
-    const { data: { publicUrl } } = supabaseClient.storage
-      .from('avatars')
-      .getPublicUrl(filePath);
-
-    // Save URL in profile table
+    const { data: { publicUrl } } = supabaseClient.storage.from('avatars').getPublicUrl(filePath);
     await supabaseClient.from('profiles').update({ avatar_url: publicUrl }).eq('id', currentUser.id);
-const CREATOR_EMAIL = "salahuddinranu@gmail.com";
 
-const isCreator =
-  currentUser.email?.trim().toLowerCase() ===
-  CREATOR_EMAIL.toLowerCase();
-
-const isPro = profile?.is_pro === true;
-
-document.getElementById('creator-status').style.display =
-  isCreator ? 'block' : 'none';
-
-document.getElementById('pro-status').style.display =
-  (!isCreator && isPro) ? 'block' : 'none';
-
-document.getElementById('free-status').style.display =
-  (!isCreator && !isPro) ? 'block' : 'none';
-    // Update UI
-    document.getElementById('avatar-display').style.backgroundImage = `url(${publicUrl})`;
-    document.getElementById('avatar-display').textContent = '';
+    document.getElementById('user-avatar').style.backgroundImage = `url(${publicUrl})`;
+    document.getElementById('user-avatar').textContent = '';
     alert("Profile picture updated!");
   }
 
   window.updateName = async function() {
-    const name = document.getElementById('input-name').value;
+    const name = document.getElementById('edit-name').value;
     if(!name) return alert("Name cannot be empty.");
-    
     await supabaseClient.from('profiles').update({ full_name: name }).eq('id', currentUser.id);
-    document.getElementById('user-name-display').textContent = name;
-    alert("Name updated!");
+    document.getElementById('user-name').textContent = name;
+    alert("Name updated successfully!");
   }
 
   window.updatePassword = async function() {
-    const pass = document.getElementById('input-pass').value;
+    const pass = document.getElementById('new-pass').value;
     const msg = document.getElementById('pass-msg');
     if(pass.length < 6) return alert("Password must be 6+ chars.");
     
@@ -197,7 +237,7 @@ document.getElementById('free-status').style.display =
     } else {
       msg.style.color = "var(--color-success)";
       msg.textContent = "Password updated successfully!";
-      document.getElementById('input-pass').value = '';
+      document.getElementById('new-pass').value = '';
     }
   }
 
@@ -206,6 +246,21 @@ document.getElementById('free-status').style.display =
     window.location.href = "/";
   }
 
+  window.installApp = function() {
+    if (window.deferredPrompt) {
+      window.deferredPrompt.prompt();
+      window.deferredPrompt.userChoice.then((r) => { if(r.outcome === 'accepted') alert('App Installed!'); });
+      window.deferredPrompt = null;
+    } else {
+      alert("Please use browser menu -> 'Add to Home Screen' to install.");
+    }
+  }
+
   init();
 </script>
+<style>
+  @media (max-width: 768px) {
+    .dash-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
 </body></html>
