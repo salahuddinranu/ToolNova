@@ -141,6 +141,7 @@
         <p style="margin:0; font-size:0.85rem; color:var(--color-text-secondary);">Fast access & Offline mode for Pro users.</p>
       </div>
     </div>
+    <!-- Direct APK Download Link -->
     <a href="/toolnova-app.apk" class="btn btn-primary" style="font-size:0.9rem; margin: 0 auto;" download>Download App</a>
   </div>
 
@@ -449,8 +450,6 @@
         mobileMenu.appendChild(a);
       }
 
-     
-
       const footerAdmin = document.querySelector('.footer-col a[href="/admin.html"]');
       if (footerAdmin) {
         footerAdmin.closest("li").style.display = isCreator ? "" : "none";
@@ -463,36 +462,14 @@
 })();
 </script>
 
-<!-- PWA INSTALL LOGIC -->
+<!-- PWA INSTALL LOGIC (Removed Old Prompt) -->
 <script>
-  let deferredPrompt;
-  const pwaBanner = document.getElementById('pwa-banner');
-  const installBtn = document.getElementById('install-btn');
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if(window.innerWidth <= 768 && pwaBanner) {
-      pwaBanner.style.display = 'flex';
-    }
-  });
-
-  if(installBtn) {
-    installBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted' && pwaBanner) {
-          pwaBanner.style.display = 'none';
-        }
-        deferredPrompt = null;
-      } else {
-        alert("App install karne ke liye browser menu (3 dots) se 'Add to Home Screen' par click karein.");
-      }
-    });
-  }
+  // Hide PWA banner logic on mobile if user wants direct download
+  // We removed deferredPrompt so it doesn't show "Add to Home Screen" popup.
+  // The download button now directly downloads the APK.
 </script>
-  <script>
+
+<script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').then(registration => {
