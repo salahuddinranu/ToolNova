@@ -532,3 +532,14 @@ window.formatSize = function(bytes) {
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
+// Floating Help Button
+document.addEventListener('DOMContentLoaded', () => {
+  const helpBtn = document.createElement('a');
+  helpBtn.href = '/contact.html';
+  helpBtn.innerHTML = '💬';
+  helpBtn.title = 'Need Help?';
+  helpBtn.style.cssText = 'position:fixed; bottom:20px; right:20px; width:60px; height:60px; background:var(--color-primary); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.8rem; box-shadow:0 4px 12px rgba(0,0,0,0.2); z-index:1000; text-decoration:none; transition:0.3s;';
+  helpBtn.onmouseover = () => helpBtn.style.transform = 'scale(1.1)';
+  helpBtn.onmouseout = () => helpBtn.style.transform = 'scale(1)';
+  document.body.appendChild(helpBtn);
+});
