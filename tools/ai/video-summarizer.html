@@ -2,12 +2,13 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube Video Summarizer — ToolNova</title>
+  <title>YouTube AI — ToolNova</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
-  <script src="/assets/js/theme.js"></script>
-  <script src="/assets/js/app.js" defer></script>
-  <!-- Sirf ek dafa Supabase Load karein -->
+  <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .qa-box { display: none; margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+  </style>
 </head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
@@ -30,13 +31,21 @@
     </select>
 
     <div style="display: flex; gap: 1rem;">
-      <!-- ID Wale Buttons (Onclick hataya hai) -->
       <button id="btn-summary" class="btn btn-primary" style="flex: 1; padding: 1rem;">Summarize</button>
       <button id="btn-transcript" class="btn btn-secondary" style="flex: 1; padding: 1rem;">Full Transcript</button>
     </div>
   </div>
 
-  <div id="loading" style="display:none; text-align:center; font-weight:bold; color:var(--color-primary); margin-bottom: 1rem;">Processing video... (May take 30-60 seconds)</div>
+  <!-- Q&A Box (Initially Hidden) -->
+  <div id="qa-box" class="qa-box" style="background: var(--color-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--color-primary);">
+    <h3 style="margin-bottom: 1rem; color: var(--color-primary);">💬 Ask a Question about the Video</h3>
+    <div style="display: flex; gap: 0.5rem;">
+      <input type="text" id="question-input" placeholder="What is the main topic?" style="flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text);">
+      <button id="btn-ask" class="btn btn-primary">Ask</button>
+    </div>
+  </div>
+
+  <div id="loading" style="display:none; text-align:center; font-weight:bold; color:var(--color-primary); margin: 1rem 0;">Processing... (May take 30-60 seconds)</div>
   
   <div id="result-box" style="display:none; background: var(--color-bg-secondary); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--color-border);">
     <h3 style="color: var(--color-primary); margin-bottom: 1rem;" id="result-title">Result</h3>
@@ -45,33 +54,42 @@
 </main>
 
 <script>
-  // 1. Supabase Initialize Karein (Sirf ek dafa)
   const supabaseClient = supabase.createClient(
     "https://vstehjndnusosehzjmab.supabase.co", 
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
   );
 
-  // 2. Naya Function (processVideo)
-  async function processVideo(type) {
+  async function processVideo(type, question = '') {
     const url = document.getElementById('vid-url').value.trim();
     const lang = document.getElementById('lang-select').value;
     
     if(!url) return alert("Please paste a YouTube link first.");
+    if(type === 'qa' && !question) return alert("Please type a question.");
     
     document.getElementById('loading').style.display = 'block';
     document.getElementById('result-box').style.display = 'none';
 
     try {
       const { data, error } = await supabaseClient.functions.invoke('video-summarizer', {
-        body: { url: url, type: type, language: lang }
+        body: { url: url, type: type, language: lang, question: question }
       });
       
       if (error) throw new Error(error.message);
       if (data.error) throw new Error(data.error);
       
-      document.getElementById('result-title').textContent = type === 'summary' ? 'Video Summary' : 'Full Transcript';
+      let title = "Result";
+      if (type === 'summary') title = "Video Summary";
+      else if (type === 'transcript') title = "Full Transcript";
+      else if (type === 'qa') title = "Answer to: " + question;
+
+      document.getElementById('result-title').textContent = title;
       document.getElementById('result-content').textContent = data.result;
       document.getElementById('result-box').style.display = 'block';
+      
+      // Show Q&A box after first successful processing
+      if (type !== 'qa') {
+        document.getElementById('qa-box').style.display = 'block';
+      }
       
     } catch (err) {
       alert("Error: " + err.message);
@@ -80,10 +98,13 @@
     }
   }
 
-  // 3. Buttons ko Connect Karein (Yeh line click ko chalu karegi)
   document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-summary').addEventListener('click', () => processVideo('summary'));
     document.getElementById('btn-transcript').addEventListener('click', () => processVideo('transcript'));
+    document.getElementById('btn-ask').addEventListener('click', () => {
+      const q = document.getElementById('question-input').value;
+      processVideo('qa', q);
+    });
   });
 </script>
 </body></html>
