@@ -4,7 +4,9 @@
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YouTube Video Summarizer — ToolNova</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
-  <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script>
+  <script src="/assets/js/theme.js"></script>
+  <script src="/assets/js/app.js" defer></script>
+  <!-- Sirf ek dafa Supabase Load karein -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -28,6 +30,7 @@
     </select>
 
     <div style="display: flex; gap: 1rem;">
+      <!-- ID Wale Buttons (Onclick hataya hai) -->
       <button id="btn-summary" class="btn btn-primary" style="flex: 1; padding: 1rem;">Summarize</button>
       <button id="btn-transcript" class="btn btn-secondary" style="flex: 1; padding: 1rem;">Full Transcript</button>
     </div>
@@ -42,13 +45,13 @@
 </main>
 
 <script>
-  // 1. Supabase Initialize Karein
+  // 1. Supabase Initialize Karein (Sirf ek dafa)
   const supabaseClient = supabase.createClient(
     "https://vstehjndnusosehzjmab.supabase.co", 
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
   );
 
-  // 2. Function Define Karein
+  // 2. Naya Function (processVideo)
   async function processVideo(type) {
     const url = document.getElementById('vid-url').value.trim();
     const lang = document.getElementById('lang-select').value;
@@ -59,7 +62,6 @@
     document.getElementById('result-box').style.display = 'none';
 
     try {
-      // Supabase Function Call
       const { data, error } = await supabaseClient.functions.invoke('video-summarizer', {
         body: { url: url, type: type, language: lang }
       });
@@ -78,7 +80,7 @@
     }
   }
 
-  // 3. Button Events Attach Karein (Pura code load hone ke baad)
+  // 3. Buttons ko Connect Karein (Yeh line click ko chalu karegi)
   document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-summary').addEventListener('click', () => processVideo('summary'));
     document.getElementById('btn-transcript').addEventListener('click', () => processVideo('transcript'));
