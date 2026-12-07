@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Character Counter — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:700px;padding:3rem 1rem;">
+  <h1>Character Counter</h1>
+  <textarea id="text" style="width:100%;height:200px;padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-bg);color:var(--color-text);margin-bottom:1rem;" placeholder="Type here..." oninput="countChars()"></textarea>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+    <div style="background:var(--color-card); padding:1.5rem; border-radius:12px; text-align:center; border:1px solid var(--color-border);">
+      <h3 style="font-size:2rem; color:var(--color-primary); margin:0;" id="chars">0</h3>
+      <p style="font-size:0.85rem; color:var(--color-text-muted); margin:0;">Characters</p>
+    </div>
+    <div style="background:var(--color-card); padding:1.5rem; border-radius:12px; text-align:center; border:1px solid var(--color-border);">
+      <h3 style="font-size:2rem; color:var(--color-primary); margin:0;" id="chars-no-space">0</h3>
+      <p style="font-size:0.85rem; color:var(--color-text-muted); margin:0;">No Spaces</p>
+    </div>
+  </div>
+</main>
+<script>
+  function countChars() {
+    const text = document.getElementById('text').value;
+    document.getElementById('chars').textContent = text.length;
+    document.getElementById('chars-no-space').textContent = text.replace(/\s/g, '').length;
+  }
+</script>
+</body></html>
