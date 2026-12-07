@@ -3,13 +3,17 @@
 <head><meta charset="UTF-8" /><title>Excel to CSV — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
-<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
-  <h1>Excel to CSV</h1>
-  <p style="color:var(--color-text-secondary); margin-bottom:2rem;">Convert .xlsx files to .csv easily.</p>
-  <input type="file" id="excel-file" accept=".xlsx, .xls" style="margin-bottom:1rem;"><br>
-  <button id="convert-btn" class="btn btn-primary" onclick="convert()">Convert to CSV</button>
-  <div id="result" style="display:none; margin-top:2rem;">
-    <a id="download-btn" class="btn btn-primary" download>Download CSV</a>
+<main class="container" style="max-width:800px;padding:3rem 1rem;">
+  <h1 style="text-align:center;">Excel to CSV</h1>
+  <div style="text-align:center; margin-bottom:1.5rem;">
+    <input type="file" id="excel-file" accept=".xlsx, .xls" style="margin-bottom:1rem;"><br>
+    <button id="convert-btn" class="btn btn-primary" onclick="convert()">Convert to CSV</button>
+  </div>
+
+  <div id="result-area" style="display:none;">
+    <h3 style="margin-bottom:0.5rem;">Preview:</h3>
+    <div id="preview-box" style="background:var(--color-bg-secondary); padding:1rem; border-radius:8px; overflow-x:auto; white-space:pre-wrap; max-height:300px; border:1px solid var(--color-border); margin-bottom:1rem;"></div>
+    <a id="download-btn" class="btn btn-primary" download>⬇️ Download CSV</a>
   </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -23,13 +27,15 @@
       const workbook = XLSX.read(data, { type: 'array' });
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
       const csv = XLSX.utils.sheet_to_csv(firstSheet);
+      
+      document.getElementById('preview-box').textContent = csv;
+      document.getElementById('result-area').style.display = 'block';
+      document.getElementById('convert-btn').style.display = 'none';
+
       const blob = new Blob([csv], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
-      
       document.getElementById('download-btn').href = url;
       document.getElementById('download-btn').download = file.name.replace('.xlsx', '.csv');
-      document.getElementById('result').style.display = 'block';
-      document.getElementById('convert-btn').style.display = 'none';
     };
     reader.readAsArrayBuffer(file);
   }
