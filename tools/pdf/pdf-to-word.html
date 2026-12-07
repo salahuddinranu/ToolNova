@@ -1,91 +1,66 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.8.2/docx.min.js"></script>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDF to Word Converter — ToolNova</title>
-  <link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script><script src="/assets/js/icons.js" defer></script>
-  <style>
-    .drop-zone { border: 2px dashed var(--color-border); border-radius: var(--radius-lg); padding: 3rem 1rem; text-align: center; background: var(--color-bg-secondary); cursor: pointer; margin-bottom: 1.5rem; }
-    .drop-zone input { display: none; }
-  </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.8.2/docx.min.js"></script>
-</head>
+<head><meta charset="UTF-8" /><title>PDF to Word — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
 <body>
-<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul><div class="nav-actions"><button id="theme-toggle" class="icon-btn"><span id="theme-icon">🌙</span></button></div></nav></div></header>
-<main class="container" style="max-width:700px;padding:3rem 1rem;">
-  <h1>PDF to Word Converter</h1>
-  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Extract text from your PDF and download it as a Word (.docx) file.</p>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:700px;padding:3rem 1rem;text-align:center;">
+  <h1>PDF to Word</h1>
+  <p style="color:var(--color-text-secondary); margin-bottom:1.5rem;">Extract text from multiple PDFs into .docx files.</p>
+  
+  <input type="file" id="file-input" accept=".pdf" multiple style="margin-bottom:1rem; padding:0.5rem; border:1px dashed var(--color-border); border-radius:8px; width:100%;">
+  <br>
+  <button id="btn" class="btn btn-primary" onclick="convertAll()" style="width:100%; padding:1rem;">Convert All to Word</button>
 
-  <div class="drop-zone" onclick="document.getElementById('pdf-input').click()">
-    <input type="file" id="pdf-input" accept="application/pdf">
-    <div style="font-size:2.5rem;margin-bottom:1rem;">📄 ➡️ 📝</div>
-    <h3>Click to select a PDF file</h3>
-    <p style="font-size:0.85rem;color:var(--color-text-muted);margin-top:0.5rem;">Only text-based PDFs are supported (not scanned images).</p>
+  <div id="result" style="display:none; margin-top:2rem;">
+    <h3 style="color:var(--color-success);">✅ Conversions Complete!</h3>
+    <div id="links-container" style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1rem;"></div>
   </div>
-
-  <div id="loading" style="display:none;text-align:center;font-weight:bold;color:var(--color-primary);">Converting... Please wait.</div>
-  <div id="status" style="text-align:center;margin-top:1rem;font-weight:bold;"></div>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.8.2/docx.min.js"></script>
 <script>
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
 
-  document.getElementById('pdf-input').addEventListener('change', async function(e) {
-    const file = e.target.files[0];
-    if(!file) return;
+  async function convertAll() {
+    const files = document.getElementById('file-input').files;
+    if(!files.length) return alert("Select PDF files first.");
+    
+    const btn = document.getElementById('btn');
+    const linksContainer = document.getElementById('links-container');
+    btn.textContent = "Converting..."; btn.disabled = true;
+    linksContainer.innerHTML = '';
+    document.getElementById('result').style.display = 'block';
 
-    const loading = document.getElementById('loading');
-    const status = document.getElementById('status');
-    loading.style.display = 'block';
-    status.textContent = '';
-
-    try {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
       
       let fullText = "";
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
         const textContent = await page.getTextContent();
-        const pageText = textContent.items.map(item => item.str).join(' ');
-        fullText += pageText + "\n\n";
+        fullText += textContent.items.map(item => item.str).join(' ') + "\n\n";
       }
 
-      if(!fullText.trim()) {
-        throw new Error("No readable text found in PDF. It might be a scanned image.");
-      }
-
-      // Create Word Document using docx library
       const { Document, Packer, Paragraph, TextRun } = docx;
-      
       const doc = new Document({
-        sections: [{
-          properties: {},
-          children: [
-            new Paragraph({
-              children: [new TextRun(fullText)],
-            }),
-          ],
-        }],
+        sections: [{ properties: {}, children: [new Paragraph({ children: [new TextRun(fullText)] })] }]
       });
 
       const blob = await Packer.toBlob(doc);
       const url = URL.createObjectURL(blob);
+      
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'converted.docx';
-      a.click();
-      URL.revokeObjectURL(url);
-
-      status.textContent = '✅ Converted successfully! Download started.';
-      status.style.color = 'var(--color-success)';
-    } catch (error) {
-      status.textContent = '❌ Error: ' + error.message;
-      status.style.color = 'var(--color-error)';
-    } finally {
-      loading.style.display = 'none';
+      a.download = file.name.replace('.pdf', '.docx');
+      a.className = 'btn btn-secondary';
+      a.textContent = 'Download ' + a.download;
+      a.style.display = 'block';
+      linksContainer.appendChild(a);
     }
-  });
+
+    btn.textContent = "Convert All to Word"; btn.disabled = false;
+  }
 </script>
 </body></html>
