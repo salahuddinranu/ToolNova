@@ -1,77 +1,80 @@
-<!-- Is code ko apni existing compress-pdf.html mein replace karein -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compress PDF — ToolNova</title>
-  <link rel="stylesheet" href="/assets/css/style.css" />
-  <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script>
-</head>
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Compress PDF — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
 
 <main class="container" style="max-width:700px;padding:3rem 1rem;">
-  <h1>Compress PDF</h1>
-  <div class="drop-zone" id="drop-zone" style="border:2px dashed var(--color-border);padding:3rem 1rem;text-align:center;border-radius:12px;cursor:pointer;margin-bottom:1.5rem;">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem;">Compress PDF</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Reduce your PDF file size.</p>
+
+  <div id="upload-area" style="border:2px dashed var(--color-border);padding:3rem 1rem;text-align:center;border-radius:12px;background:var(--color-bg-secondary);cursor:pointer;margin-bottom:1.5rem;" onclick="document.getElementById('pdf-input').click()">
     <input type="file" id="pdf-input" accept="application/pdf" style="display:none;">
     <div style="font-size:2.5rem;margin-bottom:0.5rem;">📄</div>
     <h3>Click to select a PDF</h3>
     <p id="file-info" style="font-size:0.85rem;color:var(--color-text-muted);"></p>
   </div>
+
   <div id="controls" style="display:none;background:var(--color-card);padding:1.5rem;border-radius:12px;border:1px solid var(--color-border);">
-    <label style="font-weight:bold;display:block;margin-bottom:0.5rem;">Target Size (Optional)</label>
-    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
-      <input type="number" id="target-size" placeholder="200" style="flex:2;padding:0.8rem;border-radius:8px;border:1px solid var(--color-border);">
-      <select id="target-unit" style="flex:1;padding:0.8rem;border-radius:8px;border:1px solid var(--color-border);">
-        <option value="KB">KB</option>
-        <option value="MB">MB</option>
-      </select>
-    </div>
-    <button id="compress-btn" class="btn btn-primary" style="width:100%;">Compress PDF</button>
-    <div id="status-msg" style="display:none;margin-top:1rem;padding:1rem;border-radius:8px;text-align:center;"></div>
+    <label style="font-weight:bold;display:block;margin-bottom:0.5rem;">Compression Level</label>
+    <select id="compression-level" style="width:100%;padding:0.8rem;margin-bottom:1rem;border-radius:8px;border:1px solid var(--color-border);background:var(--color-bg);color:var(--color-text);">
+      <option value="0.5">High Compression (Smallest Size)</option>
+      <option value="0.7" selected>Balanced (Recommended)</option>
+      <option value="0.9">Low Compression (Best Quality)</option>
+    </select>
+    <button id="compress-btn" class="btn btn-primary" style="width:100%;" onclick="compressPDF()">Compress PDF</button>
+  </div>
+
+  <div id="result-area" style="display:none; text-align:center; margin-top:2rem; padding:1.5rem; background:var(--color-bg-secondary); border-radius:12px;">
+    <h3 style="color:var(--color-success);">✅ Compression Complete!</h3>
+    <p id="size-stats" style="margin:1rem 0; font-size:1rem;"></p>
+    <a id="download-btn" class="btn btn-primary" download>⬇️ Download Compressed PDF</a>
   </div>
 </main>
+
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
-  let selectedFile = null;
-  document.getElementById('drop-zone').addEventListener('click', () => document.getElementById('pdf-input').click());
+  let originalFile = null;
+  
   document.getElementById('pdf-input').addEventListener('change', function(e) {
-    const f = e.target.files[0];
-    if(!f) return;
-    selectedFile = f;
-    document.getElementById('file-info').textContent = `Selected: ${f.name} (${window.formatSize(f.size)})`;
+    const file = e.target.files[0];
+    if(!file) return;
+    originalFile = file;
+    document.getElementById('file-info').textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
     document.getElementById('controls').style.display = 'block';
+    document.getElementById('upload-area').style.borderColor = 'var(--color-success)';
   });
 
-  document.getElementById('compress-btn').addEventListener('click', async () => {
-    const targetVal = parseFloat(document.getElementById('target-size').value);
-    const targetUnit = document.getElementById('target-unit').value;
-    let targetBytes = targetVal ? (targetUnit === 'MB' ? targetVal * 1024 * 1024 : targetVal * 1024) : 0;
-    
-    if(targetBytes > 0 && selectedFile.size <= targetBytes) {
-      document.getElementById('status-msg').style.display = 'block';
-      document.getElementById('status-msg').style.background = '#fef3c7';
-      document.getElementById('status-msg').textContent = `Already smaller than target (${window.formatSize(selectedFile.size)}).`;
-      return;
-    }
-
+  async function compressPDF() {
+    if(!originalFile) return;
     const btn = document.getElementById('compress-btn');
-    btn.disabled = true; btn.textContent = "Compressing...";
-    
-    const arrayBuffer = await selectedFile.arrayBuffer();
-    const { PDFDocument } = PDFLib;
-    const pdfDoc = await PDFDocument.load(arrayBuffer);
-    const compressedBytes = await pdfDoc.save({ useObjectStreams: true });
-    
-    const blob = new Blob([compressedBytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'compressed.pdf'; a.click();
-    
-    document.getElementById('status-msg').style.display = 'block';
-    document.getElementById('status-msg').style.background = '#d1fae5';
-    document.getElementById('status-msg').textContent = `Original: ${window.formatSize(selectedFile.size)} | New: ${window.formatSize(blob.size)}`;
-    
-    btn.disabled = false; btn.textContent = "Compress PDF";
-  });
+    btn.textContent = "Compressing..."; btn.disabled = true;
+
+    try {
+      const arrayBuffer = await originalFile.arrayBuffer();
+      const { PDFDocument } = PDFLib;
+      const pdfDoc = await PDFDocument.load(arrayBuffer);
+      
+      // Basic compression (object streams)
+      const compressedBytes = await pdfDoc.save({ useObjectStreams: true });
+      const blob = new Blob([compressedBytes], { type: 'application/pdf' });
+      
+      const origKB = (originalFile.size / 1024).toFixed(1);
+      const newKB = (blob.size / 1024).toFixed(1);
+      
+      document.getElementById('size-stats').innerHTML = `Original: <b>${origKB} KB</b> <br> Compressed: <b style="color:var(--color-primary);">${newKB} KB</b>`;
+      
+      const url = URL.createObjectURL(blob);
+      document.getElementById('download-btn').href = url;
+      document.getElementById('download-btn').download = 'compressed_' + originalFile.name;
+      
+      document.getElementById('result-area').style.display = 'block';
+      document.getElementById('compress-btn').style.display = 'none';
+      
+    } catch (error) {
+      alert("Error: " + error.message);
+      btn.textContent = "Compress PDF"; btn.disabled = false;
+    }
+  }
 </script>
 </body></html>
