@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head><meta charset="UTF-8" /><title>Excel to CSV — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
+<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+  <h1>Excel to CSV</h1>
+  <p style="color:var(--color-text-secondary); margin-bottom:2rem;">Convert .xlsx files to .csv easily.</p>
+  <input type="file" id="excel-file" accept=".xlsx, .xls" style="margin-bottom:1rem;"><br>
+  <button id="convert-btn" class="btn btn-primary" onclick="convert()">Convert to CSV</button>
+  <div id="result" style="display:none; margin-top:2rem;">
+    <a id="download-btn" class="btn btn-primary" download>Download CSV</a>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+  function convert() {
+    const file = document.getElementById('excel-file').files[0];
+    if(!file) return alert("Select an Excel file.");
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const csv = XLSX.utils.sheet_to_csv(firstSheet);
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      
+      document.getElementById('download-btn').href = url;
+      document.getElementById('download-btn').download = file.name.replace('.xlsx', '.csv');
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('convert-btn').style.display = 'none';
+    };
+    reader.readAsArrayBuffer(file);
+  }
+</script>
+</body></html>
