@@ -7,18 +7,49 @@
   <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    .qa-box { display: none; margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+    /* Q&A Box ko thoda sundar banaya hai */
+    .qa-box { 
+      display: none; 
+      margin-top: 1.5rem; 
+      background: var(--color-card); 
+      padding: 1.5rem; 
+      border-radius: 12px; 
+      border: 1px solid var(--color-primary); 
+      box-shadow: var(--shadow-sm);
+    }
+    .qa-title {
+      margin-bottom: 1rem; 
+      color: var(--color-primary);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .qa-input {
+      flex: 1; 
+      padding: 0.8rem; 
+      border-radius: 8px; 
+      border: 1px solid var(--color-border); 
+      background: var(--color-bg); 
+      color: var(--color-text);
+    }
+    .result-content {
+      white-space: pre-wrap; 
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
   </style>
 </head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
 
-<main class="container" style="max-width:700px;padding:3rem 1rem;">
+<main class="container" style="max-width:800px;padding:3rem 1rem;">
   <div style="text-align: center; margin-bottom: 2rem;">
     <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">🎬 YouTube Video Summarizer</h1>
     <p style="color: var(--color-text-secondary);">Paste a link, get a summary, then ask questions about the video.</p>
   </div>
 
+  <!-- Input Section -->
   <div style="background: var(--color-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--color-border); margin-bottom: 1.5rem;">
     <label style="font-weight: 600; display: block; margin-bottom: 0.5rem;">YouTube URL</label>
     <input type="text" id="vid-url" placeholder="https://youtube.com/watch?v=..." style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); margin-bottom: 1rem;">
@@ -36,24 +67,31 @@
     </div>
   </div>
 
-  <!-- Q&A Box (Initially Hidden) -->
-  <div id="qa-box" class="qa-box" style="background: var(--color-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--color-primary);">
-    <h3 style="margin-bottom: 1rem; color: var(--color-primary);">💬 Ask a Question about the Video</h3>
-    <div style="display: flex; gap: 0.5rem;">
-      <input type="text" id="question-input" placeholder="What is the main topic?" style="flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text);">
-      <button id="btn-ask" class="btn btn-primary">Ask</button>
+  <!-- Loading Indicator -->
+  <div id="loading" style="display:none; text-align:center; font-weight:bold; color:var(--color-primary); margin: 1rem 0;">
+    <div class="spinner" style="margin-bottom: 0.5rem;"></div>
+    Processing... (May take 30-60 seconds)
+  </div>
+  
+  <!-- Result Box (Summary / Transcript) -->
+  <div id="result-box" style="display:none; background: var(--color-bg-secondary); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--color-border); margin-bottom: 1.5rem;">
+    <h3 style="color: var(--color-primary); margin-bottom: 1rem;" id="result-title">Result</h3>
+    <div id="result-content" class="result-content"></div>
+  </div>
+
+  <!-- Q&A Box (Now Below the Result) -->
+  <div id="qa-box" class="qa-box">
+    <h3 class="qa-title">💬 Ask a Question about the Video</h3>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <input type="text" id="question-input" placeholder="What is the main topic?" class="qa-input">
+      <button id="btn-ask" class="btn btn-primary" style="padding: 0.8rem 1.5rem;">Ask</button>
     </div>
   </div>
 
-  <div id="loading" style="display:none; text-align:center; font-weight:bold; color:var(--color-primary); margin: 1rem 0;">Processing... (May take 30-60 seconds)</div>
-  
-  <div id="result-box" style="display:none; background: var(--color-bg-secondary); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--color-border);">
-    <h3 style="color: var(--color-primary); margin-bottom: 1rem;" id="result-title">Result</h3>
-    <div id="result-content" style="white-space: pre-wrap; line-height: 1.8;"></div>
-  </div>
 </main>
 
 <script>
+  // Supabase Initialize
   const supabaseClient = supabase.createClient(
     "https://vstehjndnusosehzjmab.supabase.co", 
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
@@ -74,6 +112,7 @@
         body: { url: url, type: type, language: lang, question: question }
       });
       
+      // Error Handling
       if (error) throw new Error(error.message);
       if (data.error) throw new Error(data.error);
       
@@ -83,27 +122,38 @@
       else if (type === 'qa') title = "Answer to: " + question;
 
       document.getElementById('result-title').textContent = title;
-      document.getElementById('result-content').textContent = data.result;
+      
+      // Agar result text hai to dikhao, agar error hai to lal rang mein dikhao
+      const resContent = document.getElementById('result-content');
+      resContent.textContent = data.result;
+      resContent.style.color = "var(--color-text)";
+
       document.getElementById('result-box').style.display = 'block';
       
-      // Show Q&A box after first successful processing
+      // Show Q&A box only after successful first process
       if (type !== 'qa') {
         document.getElementById('qa-box').style.display = 'block';
       }
       
     } catch (err) {
-      alert("Error: " + err.message);
+      // Errors ko result box mein dikhayein alert ki jagah
+      document.getElementById('result-title').textContent = "Error";
+      const resContent = document.getElementById('result-content');
+      resContent.textContent = "❌ " + err.message;
+      resContent.style.color = "var(--color-error)";
+      document.getElementById('result-box').style.display = 'block';
     } finally {
       document.getElementById('loading').style.display = 'none';
     }
   }
 
+  // Button Events
   document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-summary').addEventListener('click', () => processVideo('summary'));
     document.getElementById('btn-transcript').addEventListener('click', () => processVideo('transcript'));
     document.getElementById('btn-ask').addEventListener('click', () => {
       const q = document.getElementById('question-input').value;
-      processVideo('qa', q);
+      if(q) processVideo('qa', q);
     });
   });
 </script>
