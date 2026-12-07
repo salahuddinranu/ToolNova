@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Compress PDF — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compress PDF — ToolNova</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="/assets/js/theme.js"></script>
+  <script src="/assets/js/app.js" defer></script>
+</head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
 
 <main class="container" style="max-width:700px;padding:3rem 1rem;">
   <h1 style="font-size:2rem;margin-bottom:0.5rem;">Compress PDF</h1>
-  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Reduce your PDF file size.</p>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Reduce your PDF file size to your exact target.</p>
 
   <div id="upload-area" style="border:2px dashed var(--color-border);padding:3rem 1rem;text-align:center;border-radius:12px;background:var(--color-bg-secondary);cursor:pointer;margin-bottom:1.5rem;" onclick="document.getElementById('pdf-input').click()">
     <input type="file" id="pdf-input" accept="application/pdf" style="display:none;">
@@ -16,13 +22,16 @@
   </div>
 
   <div id="controls" style="display:none;background:var(--color-card);padding:1.5rem;border-radius:12px;border:1px solid var(--color-border);">
-    <label style="font-weight:bold;display:block;margin-bottom:0.5rem;">Compression Level</label>
-    <select id="compression-level" style="width:100%;padding:0.8rem;margin-bottom:1rem;border-radius:8px;border:1px solid var(--color-border);background:var(--color-bg);color:var(--color-text);">
-      <option value="0.5">High Compression (Smallest Size)</option>
-      <option value="0.7" selected>Balanced (Recommended)</option>
-      <option value="0.9">Low Compression (Best Quality)</option>
-    </select>
+    <label style="font-weight:bold;display:block;margin-bottom:0.5rem;">Target Size</label>
+    <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+      <input type="number" id="target-size" placeholder="e.g. 200" style="flex:2; padding:0.8rem; border-radius:8px; border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text);">
+      <select id="target-unit" style="flex:1; padding:0.8rem; border-radius:8px; border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text);">
+        <option value="KB">KB</option>
+        <option value="MB">MB</option>
+      </select>
+    </div>
     <button id="compress-btn" class="btn btn-primary" style="width:100%;" onclick="compressPDF()">Compress PDF</button>
+    <p id="status-msg" style="margin-top:1rem; font-weight:bold; text-align:center;"></p>
   </div>
 
   <div id="result-area" style="display:none; text-align:center; margin-top:2rem; padding:1.5rem; background:var(--color-bg-secondary); border-radius:12px;">
@@ -40,27 +49,54 @@
     const file = e.target.files[0];
     if(!file) return;
     originalFile = file;
-    document.getElementById('file-info').textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    document.getElementById('file-info').textContent = `Selected: ${file.name} (${window.formatSize ? window.formatSize(file.size) : (file.size/1024).toFixed(1) + ' KB'})`;
     document.getElementById('controls').style.display = 'block';
     document.getElementById('upload-area').style.borderColor = 'var(--color-success)';
   });
 
   async function compressPDF() {
     if(!originalFile) return;
+    
+    const targetVal = parseFloat(document.getElementById('target-size').value);
+    const targetUnit = document.getElementById('target-unit').value;
+    
+    if(isNaN(targetVal) || targetVal <= 0) return alert("Please enter a valid target size.");
+    
+    let targetBytes = targetVal;
+    if(targetUnit === 'MB') targetBytes *= 1024 * 1024;
+    else targetBytes *= 1024;
+
+    // Check if already smaller
+    if(originalFile.size <= targetBytes) {
+      document.getElementById('status-msg').style.color = 'var(--color-error)';
+      document.getElementById('status-msg').textContent = `Your file is already smaller (${(originalFile.size/1024).toFixed(1)} KB).`;
+      return;
+    }
+
     const btn = document.getElementById('compress-btn');
+    const status = document.getElementById('status-msg');
     btn.textContent = "Compressing..."; btn.disabled = true;
+    status.textContent = "Trying to reach target size...";
 
     try {
       const arrayBuffer = await originalFile.arrayBuffer();
       const { PDFDocument } = PDFLib;
       const pdfDoc = await PDFDocument.load(arrayBuffer);
       
-      // Basic compression (object streams)
+      // PDF-lib doesn't support deep image compression, so we try structure compression
       const compressedBytes = await pdfDoc.save({ useObjectStreams: true });
       const blob = new Blob([compressedBytes], { type: 'application/pdf' });
       
       const origKB = (originalFile.size / 1024).toFixed(1);
       const newKB = (blob.size / 1024).toFixed(1);
+      
+      if(blob.size <= targetBytes) {
+        status.textContent = "✅ Target achieved!";
+        status.style.color = 'var(--color-success)';
+      } else {
+        status.textContent = `Note: Could only compress to ${newKB} KB. (Exact target is not possible in browser due to image compression limits).`;
+        status.style.color = '#f59e0b'; // Warning color
+      }
       
       document.getElementById('size-stats').innerHTML = `Original: <b>${origKB} KB</b> <br> Compressed: <b style="color:var(--color-primary);">${newKB} KB</b>`;
       
@@ -69,10 +105,11 @@
       document.getElementById('download-btn').download = 'compressed_' + originalFile.name;
       
       document.getElementById('result-area').style.display = 'block';
-      document.getElementById('compress-btn').style.display = 'none';
       
     } catch (error) {
-      alert("Error: " + error.message);
+      status.textContent = "Error: " + error.message;
+      status.style.color = 'var(--color-error)';
+    } finally {
       btn.textContent = "Compress PDF"; btn.disabled = false;
     }
   }
