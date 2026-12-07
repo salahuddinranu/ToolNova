@@ -1,41 +1,75 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head><meta charset="UTF-8" /><title>Video AI — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Video Summarizer — ToolNova</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script>
+</head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
-<main class="container" style="max-width:600px;padding:3rem 1rem;">
-  <h1>Video AI</h1>
-  <input type="text" id="vid-url" placeholder="Paste YouTube link..." style="width:100%;padding:1rem;margin-bottom:1rem;border-radius:8px;border:1px solid var(--color-border);">
-  <select id="lang" style="width:100%;padding:1rem;margin-bottom:1rem;border-radius:8px;border:1px solid var(--color-border);">
-    <option value="English">English</option>
-    <option value="Urdu">Urdu</option>
-    <option value="Hindi">Hindi</option>
-  </select>
-  <div style="display:flex;gap:1rem;margin-bottom:2rem;">
-    <button onclick="process('summary')" class="btn btn-primary" style="flex:1;">Summary</button>
-    <button onclick="process('transcript')" class="btn btn-secondary" style="flex:1;">Transcript</button>
+
+<main class="container" style="max-width:700px;padding:3rem 1rem;">
+  <div style="text-align: center; margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">🎬 YouTube Video Summarizer</h1>
+    <p style="color: var(--color-text-secondary);">Paste a link, get a summary, then ask questions about the video.</p>
   </div>
-  <div id="result" style="display:none;background:var(--color-bg-secondary);padding:1.5rem;border-radius:12px;white-space:pre-wrap;"></div>
+
+  <div style="background: var(--color-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--color-border); margin-bottom: 1.5rem;">
+    <label style="font-weight: 600; display: block; margin-bottom: 0.5rem;">YouTube URL</label>
+    <input type="text" id="vid-url" placeholder="https://youtube.com/watch?v=..." style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); margin-bottom: 1rem;">
+
+    <label style="font-weight: 600; display: block; margin-bottom: 0.5rem;">Output Language</label>
+    <select id="lang-select" style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); margin-bottom: 1rem;">
+      <option value="English">English</option>
+      <option value="Urdu">Urdu</option>
+      <option value="Hindi">Hindi</option>
+    </select>
+
+    <div style="display: flex; gap: 1rem;">
+      <button onclick="process('summary')" class="btn btn-primary" style="flex: 1; padding: 1rem;">Summarize</button>
+      <button onclick="process('transcript')" class="btn btn-secondary" style="flex: 1; padding: 1rem;">Full Transcript</button>
+    </div>
+  </div>
+
+  <div id="loading" style="display:none; text-align:center; font-weight:bold; color:var(--color-primary); margin-bottom: 1rem;">Processing video... (May take 30-60 seconds)</div>
+  
+  <div id="result-box" style="display:none; background: var(--color-bg-secondary); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--color-border);">
+    <h3 style="color: var(--color-primary); margin-bottom: 1rem;" id="result-title">Result</h3>
+    <div id="result-content" style="white-space: pre-wrap; line-height: 1.8;"></div>
+  </div>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  // Supabase Client
-  const supabaseClient = supabase.createClient("https://vstehjndnusosehzjmab.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA");
+  // Supabase Setup
+  const supabase = supabase.createClient("https://vstehjndnusosehzjmab.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA");
 
   async function process(type) {
     const url = document.getElementById('vid-url').value;
-    const lang = document.getElementById('lang').value;
-    if(!url) return alert("Paste a link.");
+    const lang = document.getElementById('lang-select').value;
     
+    if(!url) return alert("Please paste a YouTube link first.");
+    
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('result-box').style.display = 'none';
+
     try {
-      const { data, error } = await supabaseClient.functions.invoke('video-summarizer', {
+      const { data, error } = await supabase.functions.invoke('video-summarizer', {
         body: { url: url, type: type, language: lang }
       });
-      if(error) throw error;
-      document.getElementById('result').textContent = data.result;
-      document.getElementById('result').style.display = 'block';
-    } catch(e) {
-      alert(e.message);
+      
+      if (error) throw new Error(error.message);
+      if (data.error) throw new Error(data.error);
+      
+      document.getElementById('result-title').textContent = type === 'summary' ? 'Video Summary' : 'Full Transcript';
+      document.getElementById('result-content').textContent = data.result;
+      document.getElementById('result-box').style.display = 'block';
+      
+    } catch (err) {
+      alert("Error: " + err.message);
+    } finally {
+      document.getElementById('loading').style.display = 'none';
     }
   }
 </script>
