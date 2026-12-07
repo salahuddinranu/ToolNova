@@ -1,21 +1,30 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head><meta charset="UTF-8" /><title>PDF to Word — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF to Word — ToolNova</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="/assets/js/theme.js"></script>
+  <script src="/assets/js/app.js" defer></script>
+</head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
-<main class="container" style="max-width:700px;padding:3rem 1rem;text-align:center;">
-  <h1>PDF to Word</h1>
-  <p style="color:var(--color-text-secondary); margin-bottom:1.5rem;">Extract text from multiple PDFs into .docx files.</p>
-  
-  <input type="file" id="file-input" accept=".pdf" multiple style="margin-bottom:1rem; padding:0.5rem; border:1px dashed var(--color-border); border-radius:8px; width:100%;">
-  <br>
-  <button id="btn" class="btn btn-primary" onclick="convertAll()" style="width:100%; padding:1rem;">Convert All to Word</button>
 
-  <div id="result" style="display:none; margin-top:2rem;">
-    <h3 style="color:var(--color-success);">✅ Conversions Complete!</h3>
-    <div id="links-container" style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1rem;"></div>
+<main class="container" style="max-width:800px;padding:3rem 1rem;">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem;">PDF to Word</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Extract text from multiple PDFs into separate .docx files.</p>
+
+  <div style="text-align:center; margin-bottom:1.5rem; background:var(--color-card); padding:2rem; border-radius:12px; border:1px dashed var(--color-border);">
+    <input type="file" id="file-input" accept=".pdf" multiple style="margin-bottom:1rem; display:block; width:100%; padding:1rem; background:var(--color-bg); border:1px solid var(--color-border); border-radius:8px; color:var(--color-text);">
+    <button id="btn" class="btn btn-primary" onclick="convertAll()" style="width:100%; padding:1rem;">Convert All to Word</button>
+  </div>
+
+  <div id="result-area" style="display:none;">
+    <h3 style="color:var(--color-success); margin-bottom:1rem;">✅ Conversions Complete!</h3>
+    <div id="links-container" style="display:flex; flex-direction:column; gap:1.5rem;"></div>
   </div>
 </main>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.8.2/docx.min.js"></script>
 <script>
@@ -23,44 +32,65 @@
 
   async function convertAll() {
     const files = document.getElementById('file-input').files;
-    if(!files.length) return alert("Select PDF files first.");
+    if(!files.length) return alert("Please select PDF files first.");
     
     const btn = document.getElementById('btn');
     const linksContainer = document.getElementById('links-container');
-    btn.textContent = "Converting..."; btn.disabled = true;
+    
+    btn.textContent = "Converting... Please wait."; 
+    btn.disabled = true;
     linksContainer.innerHTML = '';
-    document.getElementById('result').style.display = 'block';
+    document.getElementById('result-area').style.display = 'block';
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
       
-      let fullText = "";
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const textContent = await page.getTextContent();
-        fullText += textContent.items.map(item => item.str).join(' ') + "\n\n";
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+        
+        let fullText = "";
+        // Har page se text nikaalein
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const textContent = await page.getTextContent();
+          fullText += textContent.items.map(item => item.str).join(' ') + "\n\n";
+        }
+
+        // Word Document banayein
+        const { Document, Packer, Paragraph, TextRun } = docx;
+        const doc = new Document({
+          sections: [{ properties: {}, children: [new Paragraph({ children: [new TextRun(fullText)] })] }]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        const url = URL.createObjectURL(blob);
+        
+        // Preview Text (Sirf thoda sa text dikhane ke liye)
+        const previewText = fullText.substring(0, 150) + (fullText.length > 150 ? "..." : "");
+
+        // Har file ke liye ek card banayein
+        const card = document.createElement('div');
+        card.style.cssText = 'background:var(--color-card); border:1px solid var(--color-border); padding:1.5rem; border-radius:12px; display:flex; flex-direction:column; gap:0.5rem;';
+        
+        card.innerHTML = `
+          <h4 style="margin:0; font-size:1.1rem; color:var(--color-text);">${file.name.replace('.pdf', '.docx')}</h4>
+          <div style="background:var(--color-bg-secondary); padding:1rem; border-radius:8px; font-size:0.85rem; color:var(--color-text-secondary); font-family:monospace; white-space:pre-wrap; border:1px solid var(--color-border);">${previewText}</div>
+          <a href="${url}" download="${file.name.replace('.pdf', '.docx')}" class="btn btn-primary" style="margin-top:0.5rem; text-align:center;">⬇️ Download Word File</a>
+        `;
+        
+        linksContainer.appendChild(card);
+
+      } catch (err) {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:var(--color-card); border:1px solid var(--color-error); padding:1.5rem; border-radius:12px;';
+        card.innerHTML = `<h4 style="color:var(--color-error); margin:0;">❌ Error: ${file.name}</h4><p style="font-size:0.9rem; margin-top:0.5rem;">Could not read this PDF. It might be encrypted or a scanned image.</p>`;
+        linksContainer.appendChild(card);
       }
-
-      const { Document, Packer, Paragraph, TextRun } = docx;
-      const doc = new Document({
-        sections: [{ properties: {}, children: [new Paragraph({ children: [new TextRun(fullText)] })] }]
-      });
-
-      const blob = await Packer.toBlob(doc);
-      const url = URL.createObjectURL(blob);
-      
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name.replace('.pdf', '.docx');
-      a.className = 'btn btn-secondary';
-      a.textContent = 'Download ' + a.download;
-      a.style.display = 'block';
-      linksContainer.appendChild(a);
     }
 
-    btn.textContent = "Convert All to Word"; btn.disabled = false;
+    btn.textContent = "Convert All to Word"; 
+    btn.disabled = false;
   }
 </script>
 </body></html>
