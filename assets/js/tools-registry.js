@@ -110,7 +110,7 @@ const TOOLS = [
   { id: 'file-hash', name: 'File Hash', category: 'security', description: 'Generate file hashes.', icon: '#️⃣', tags: ['sha256', 'file-hash'], type: 'client', status: 'ready' },
   { id: 'random-name-generator', name: 'Random Name Generator', category: 'security', description: 'Generate random names.', icon: '👤', tags: ['name'], type: 'client', status: 'ready' },
   { id: 'random-number-generator', name: 'Random Number', category: 'security', description: 'Generate random numbers.', icon: '🎲', tags: ['random'], type: 'client', status: 'ready' },
- 
+ { id: 'password-strength', name: 'Password Strength Checker', category: 'security', description: 'Check password strength.', icon: '🛡️', tags: ['password', 'security'], type: 'client', status: 'ready' },
   { id: 'dice-roller', name: 'Dice Roller', category: 'security', description: 'Roll virtual dice.', icon: '🎲', tags: ['dice', 'game'], type: 'client', status: 'ready' },
   { id: 'random-color-generator', name: 'Random Color Generator', category: 'security', description: 'Generate random colors.', icon: '🌈', tags: ['random', 'color'], type: 'client', status: 'ready' },
   { id: 'random-string-generator', name: 'Random String Generator', category: 'security', description: 'Generate random strings.', icon: '🔤', tags: ['random'], type: 'client', status: 'ready' },
