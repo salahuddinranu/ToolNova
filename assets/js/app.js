@@ -426,10 +426,14 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 // ================= COOKIE CONSENT BANNER =================
 document.addEventListener('DOMContentLoaded', function() {
-  // Agar user pehle accept kar chuka hai to banner na dikhayein
+  // Agar user pehle accept kar chuka hai to kuch na karein
   if (localStorage.getItem('cookie_consent') === 'true') return;
+  
+  // Agar banner pehle se page par mojood hai to dobara na banayein
+  if (document.getElementById('cookie-banner')) return;
 
   const banner = document.createElement('div');
+  banner.id = 'cookie-banner'; // ID add ki taake duplicate na bane
   banner.style.cssText = `
     position: fixed;
     bottom: 0;
@@ -449,8 +453,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   banner.innerHTML = `
     <div style="font-size: 0.9rem; color: var(--color-text-secondary); flex: 1; min-width: 250px;">
-      🍪 We use cookies to improve your experience and show relevant ads. By using ToolNova, you agree to our 
-      <a href="/cookies.html" style="color: var(--color-primary); text-decoration: underline;">Cookie Policy</a>.
+      🍪 We use cookies to improve your experience. <a href="/cookies.html" style="color: var(--color-primary); text-decoration: underline;">Learn more</a>
     </div>
     <div style="display: flex; gap: 0.5rem;">
       <button onclick="acceptCookies()" class="btn btn-primary" style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">Accept</button>
@@ -458,6 +461,12 @@ document.addEventListener('DOMContentLoaded', function() {
   `;
   document.body.appendChild(banner);
 });
+
+window.acceptCookies = function() {
+  localStorage.setItem('cookie_consent', 'true');
+  const banner = document.getElementById('cookie-banner');
+  if (banner) banner.remove();
+};);
 
 window.acceptCookies = function() {
   localStorage.setItem('cookie_consent', 'true');
