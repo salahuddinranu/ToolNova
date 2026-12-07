@@ -3,35 +3,58 @@
 <head><meta charset="UTF-8" /><title>Word to PDF — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
-<main class="container" style="max-width:600px;padding:3rem 1rem;text-align:center;">
+<main class="container" style="max-width:700px;padding:3rem 1rem;text-align:center;">
   <h1>Word to PDF</h1>
-  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Upload a .docx file to convert it to PDF.</p>
-  <input type="file" id="file-input" accept=".docx" style="margin-bottom:1rem;"><br>
-  <button class="btn btn-primary" onclick="convert()">Convert</button>
-  <p id="status" style="margin-top:1rem;font-weight:bold;"></p>
+  <p style="color:var(--color-text-secondary); margin-bottom:1.5rem;">Upload multiple .docx files to convert to PDF.</p>
+  
+  <input type="file" id="file-input" accept=".docx" multiple style="margin-bottom:1rem; padding:0.5rem; border:1px dashed var(--color-border); border-radius:8px; width:100%;">
+  <br>
+  <button id="btn" class="btn btn-primary" onclick="convertAll()" style="width:100%; padding:1rem;">Convert All to PDF</button>
+
+  <div id="result" style="display:none; margin-top:2rem;">
+    <h3 style="color:var(--color-success);">✅ Conversions Complete!</h3>
+    <div id="links-container" style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1rem;"></div>
+  </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-  async function convert() {
-    const file = document.getElementById('file-input').files[0];
-    if(!file) return alert("Select a .docx file.");
-    const status = document.getElementById('status');
-    status.textContent = "Converting...";
+  async function convertAll() {
+    const files = document.getElementById('file-input').files;
+    if(!files.length) return alert("Select .docx files first.");
     
-    const reader = new FileReader();
-    reader.onload = async function(e) {
-      const arrayBuffer = e.target.result;
+    const btn = document.getElementById('btn');
+    const linksContainer = document.getElementById('links-container');
+    btn.textContent = "Converting..."; btn.disabled = true;
+    linksContainer.innerHTML = '';
+    document.getElementById('result').style.display = 'block';
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if(!file.name.endsWith('.docx')) continue;
+
+      const arrayBuffer = await file.arrayBuffer();
       const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
-      const text = result.value;
       
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      doc.text(text, 10, 10);
-      doc.save('converted.pdf');
-      status.textContent = "✅ Converted!";
-    };
-    reader.readAsArrayBuffer(file);
+      
+      const splitText = doc.splitTextToSize(result.value, 180);
+      doc.text(splitText, 10, 10);
+      
+      const blob = doc.output('blob');
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name.replace('.docx', '.pdf');
+      a.className = 'btn btn-secondary';
+      a.textContent = 'Download ' + a.download;
+      a.style.display = 'block';
+      linksContainer.appendChild(a);
+    }
+
+    btn.textContent = "Convert All to PDF"; btn.disabled = false;
   }
 </script>
 </body></html>
