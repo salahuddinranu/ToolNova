@@ -5,6 +5,7 @@
   <title>YouTube Video Summarizer — ToolNova</title>
   <link rel="stylesheet" href="/assets/css/style.css" />
   <script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
@@ -27,8 +28,8 @@
     </select>
 
     <div style="display: flex; gap: 1rem;">
-      <button onclick="process('summary')" class="btn btn-primary" style="flex: 1; padding: 1rem;">Summarize</button>
-      <button onclick="process('transcript')" class="btn btn-secondary" style="flex: 1; padding: 1rem;">Full Transcript</button>
+      <button id="btn-summary" class="btn btn-primary" style="flex: 1; padding: 1rem;">Summarize</button>
+      <button id="btn-transcript" class="btn btn-secondary" style="flex: 1; padding: 1rem;">Full Transcript</button>
     </div>
   </div>
 
@@ -40,13 +41,16 @@
   </div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  // Supabase Setup
-  const supabase = supabase.createClient("https://vstehjndnusosehzjmab.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA");
+  // 1. Supabase Initialize Karein
+  const supabaseClient = supabase.createClient(
+    "https://vstehjndnusosehzjmab.supabase.co", 
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
+  );
 
-  async function process(type) {
-    const url = document.getElementById('vid-url').value;
+  // 2. Function Define Karein
+  async function processVideo(type) {
+    const url = document.getElementById('vid-url').value.trim();
     const lang = document.getElementById('lang-select').value;
     
     if(!url) return alert("Please paste a YouTube link first.");
@@ -55,7 +59,8 @@
     document.getElementById('result-box').style.display = 'none';
 
     try {
-      const { data, error } = await supabase.functions.invoke('video-summarizer', {
+      // Supabase Function Call
+      const { data, error } = await supabaseClient.functions.invoke('video-summarizer', {
         body: { url: url, type: type, language: lang }
       });
       
@@ -72,5 +77,11 @@
       document.getElementById('loading').style.display = 'none';
     }
   }
+
+  // 3. Button Events Attach Karein (Pura code load hone ke baad)
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btn-summary').addEventListener('click', () => processVideo('summary'));
+    document.getElementById('btn-transcript').addEventListener('click', () => processVideo('transcript'));
+  });
 </script>
 </body></html>
