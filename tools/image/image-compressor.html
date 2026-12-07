@@ -1,628 +1,81 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const supabaseClient = supabase.createClient("https://vstehjndnusosehzjmab.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA");
-</script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Image Compressor — ToolNova</title>
-  <link rel="stylesheet" href="/assets/css/style.css" />
-  <script src="/assets/js/theme.js"></script>
-  <script src="/assets/js/app.js" defer></script>
-  <script src="/assets/js/icons.js" defer></script>
-
-  <style>
-    .drop-zone {
-      border: 2px dashed var(--color-border);
-      border-radius: var(--radius-lg);
-      padding: 3rem 1rem;
-      text-align: center;
-      background: var(--color-bg-secondary);
-      cursor: pointer;
-      transition: all 0.2s;
-      margin-bottom: 1.5rem;
-    }
-
-    .drop-zone:hover,
-    .drop-zone.dragover {
-      border-color: var(--color-primary);
-      background: var(--color-primary-light);
-    }
-
-    .drop-zone input[type="file"] {
-      display: none;
-    }
-
-    .result-box {
-      margin-top: 2rem;
-      display: none;
-      text-align: center;
-      background: var(--color-card);
-      padding: 2rem;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--color-border);
-    }
-
-    .img-preview {
-      max-width: 100%;
-      max-height: 300px;
-      border-radius: var(--radius-md);
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow-md);
-    }
-
-    .control-group {
-      margin-bottom: 1rem;
-      background: var(--color-bg-secondary);
-      padding: 1.5rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-border);
-    }
-
-    .control-group input,
-    .control-group select {
-      width: 100%;
-      padding: 0.75rem;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      background: var(--color-bg);
-      color: var(--color-text);
-      margin-top: 0.5rem;
-    }
-
-    .alert-box {
-      display: none;
-      padding: 1rem;
-      border-radius: var(--radius-md);
-      margin-bottom: 1rem;
-      font-weight: 600;
-      text-align: center;
-    }
-
-    .alert-info {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .alert-warning {
-      background: #fef3c7;
-      color: #92400e;
-    }
-  </style>
-</head>
-
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Image Compressor — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
 <body>
+<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
 
-<header class="site-header">
-  <div class="container">
-    <nav class="nav">
-      <a href="/" class="logo">
-        <span class="logo-mark">T</span>
-        <span>ToolNova</span>
-      </a>
+<main class="container" style="max-width:700px;padding:3rem 1rem;">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem;">Image Compressor</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">Compress images to reduce file size.</p>
 
-      <ul class="nav-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/all-tools.html">All Tools</a></li>
-      </ul>
-
-      <div class="nav-actions">
-        <button id="theme-toggle" class="icon-btn">
-          <span id="theme-icon">🌙</span>
-        </button>
-      </div>
-    </nav>
-  </div>
-</header>
-
-<main class="container" style="max-width:800px;padding:3rem 1rem;">
-
-  <h1 style="font-size:2rem;margin-bottom:0.5rem;">
-    Image Compressor
-  </h1>
-
-  <p style="color:var(--color-text-secondary);margin-bottom:2rem;">
-    Compress your images to a specific size (KB/MB) perfectly in your browser.
-  </p>
-
-  <div class="drop-zone" id="drop-zone">
-    <input type="file" id="file-input"
-      accept="image/jpeg,image/png,image/webp" />
-
-    <div style="font-size:2.5rem;margin-bottom:1rem;">🖼️</div>
-
-    <h3>Click to select or drag & drop an image</h3>
+  <div id="upload-area" style="border:2px dashed var(--color-border);padding:3rem 1rem;text-align:center;border-radius:12px;background:var(--color-bg-secondary);cursor:pointer;margin-bottom:1.5rem;" onclick="document.getElementById('img-input').click()">
+    <input type="file" id="img-input" accept="image/*" style="display:none;">
+    <div style="font-size:2.5rem;margin-bottom:0.5rem;">🖼️</div>
+    <h3>Click to select an image</h3>
+    <p id="file-info" style="font-size:0.85rem;color:var(--color-text-muted);"></p>
   </div>
 
-  <div id="alert-info" class="alert-box alert-info"></div>
-  <div id="alert-warning" class="alert-box alert-warning"></div>
-
-  <div id="settings-area" style="display:none;">
-
-    <div class="control-group">
-
-      <label style="font-weight:600;">Target Size (Optional)</label>
-
-      <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
-
-        <input type="number" id="target-size"
-          placeholder="e.g. 100" style="flex:2;" min="1">
-
-        <select id="target-unit" style="flex:1;">
-          <option value="KB">KB</option>
-          <option value="MB">MB</option>
-        </select>
-
-      </div>
-
-      <small style="color:var(--color-text-muted);">
-        Leave empty for standard compression (70% quality)
-      </small>
-
-    </div>
-
-    <button id="compress-btn" class="btn btn-primary"
-      style="width:100%;font-size:1.1rem;padding:1rem;">
-      Compress Image
-    </button>
-
+  <div id="controls" style="display:none;background:var(--color-card);padding:1.5rem;border-radius:12px;border:1px solid var(--color-border);">
+    <label style="font-weight:bold;display:block;margin-bottom:0.5rem;">Quality</label>
+    <input type="range" id="quality" min="10" max="100" value="70" style="width:100%;margin-bottom:1rem;" oninput="document.getElementById('quality-val').textContent = this.value + '%'">
+    <p style="margin-bottom:1rem; font-size:0.9rem;">Quality: <span id="quality-val">70%</span></p>
+    
+    <button id="compress-btn" class="btn btn-primary" style="width:100%;" onclick="compressImage()">Compress Image</button>
   </div>
 
-  <div class="result-box" id="result-box">
-
-    <h3 style="color:var(--color-success);margin-bottom:1rem;">
-      ✅ Compression Complete!
-    </h3>
-
-    <img id="result-image" class="img-preview" alt="Compressed image preview" />
-
-    <div style="display:flex;justify-content:center;gap:2rem;margin:1rem 0;font-size:0.9rem;flex-wrap:wrap;">
-
-      <div>
-        <span style="color:var(--color-text-muted);">Original:</span>
-        <strong id="orig-size"></strong>
-      </div>
-
-      <div>
-        <span style="color:var(--color-text-muted);">Compressed:</span>
-        <strong id="new-size" style="color:var(--color-primary);"></strong>
-      </div>
-
-      <div>
-        <span style="color:var(--color-text-muted);">Saved:</span>
-        <strong id="saved-percent" style="color:var(--color-success);"></strong>
-      </div>
-
-    </div>
-
-    <p id="save-details"
-      style="font-size:0.9rem;color:var(--color-text-secondary);margin-bottom:1rem;">
-    </p>
-
-    <a id="download-btn" class="btn btn-primary"
-      download="compressed.jpg">
-      Download Compressed Image
-    </a>
-
-    <br><br>
-
-    <button class="btn btn-ghost"
-      onclick="window.location.reload()">
-      Compress Another Image
-    </button>
-
+  <div id="result-area" style="display:none; text-align:center; margin-top:2rem; padding:1.5rem; background:var(--color-bg-secondary); border-radius:12px;">
+    <h3 style="color:var(--color-success);">✅ Compression Complete!</h3>
+    <img id="preview-img" style="max-width:100%; max-height:200px; border-radius:8px; margin:1rem 0;">
+    <p id="size-stats" style="margin-bottom:1rem; font-size:1rem;"></p>
+    <a id="download-btn" class="btn btn-primary" download>⬇️ Download Compressed Image</a>
   </div>
-
 </main>
 
 <script>
-  const dropZone = document.getElementById('drop-zone');
-  const fileInput = document.getElementById('file-input');
-  const settingsArea = document.getElementById('settings-area');
-  const resultBox = document.getElementById('result-box');
-  const compressBtn = document.getElementById('compress-btn');
-  const alertInfo = document.getElementById('alert-info');
-  const alertWarning = document.getElementById('alert-warning');
-
-  let originalImage = null;
   let originalFile = null;
-  let originalImageURL = null;
-
-  const NORMAL_MAX_SIZE = 10 * 1024 * 1024;
-  const PRO_MAX_SIZE = 500 * 1024 * 1024;
-
-  // Check user's subscription and maximum file size
-  async function getMaxFileSize() {
-
-    let maxSize = NORMAL_MAX_SIZE;
-
-    try {
-
-      if (
-        typeof supabaseClient === 'undefined' ||
-        !supabaseClient ||
-        !supabaseClient.auth
-      ) {
-        console.warn('Supabase client unavailable. Using normal limit.');
-        return maxSize;
-      }
-
-      const { data: { session }, error: sessionError } =
-        await supabaseClient.auth.getSession();
-
-      if (sessionError || !session) {
-        return maxSize;
-      }
-
-      const { data: profile, error: profileError } =
-        await supabaseClient
-          .from('profiles')
-          .select('is_pro')
-          .eq('id', session.user.id)
-          .single();
-
-      if (!profileError && profile && profile.is_pro === true) {
-        maxSize = PRO_MAX_SIZE;
-      }
-
-    } catch (error) {
-
-      console.error('Subscription check failed:', error);
-
-    }
-
-    return maxSize;
-  }
-
-  // Format file size
-  function formatSize(bytes) {
-
-    if (bytes < 1024) return bytes + ' B';
-
-    if (bytes < 1048576) {
-      return (bytes / 1024).toFixed(1) + ' KB';
-    }
-
-    return (bytes / 1048576).toFixed(2) + ' MB';
-  }
-
-  // Handle selected image
-  async function handleFile(file) {
-
-    if (!file) return;
-
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      alert('Please select a JPG, PNG, or WEBP image.');
-      return;
-    }
-
-    alertInfo.style.display = 'none';
-    alertWarning.style.display = 'none';
-
-    alertInfo.textContent = 'Checking your account and file size...';
-    alertInfo.style.display = 'block';
-
-    // Get user's allowed file size
-    const maxSize = await getMaxFileSize();
-
-    // Check file size BEFORE loading image
-    if (file.size > maxSize) {
-
-      alertInfo.style.display = 'none';
-
-      alertWarning.textContent =
-        `File is too large. Your maximum allowed size is ${maxSize / (1024 * 1024)}MB. ` +
-        (maxSize === NORMAL_MAX_SIZE
-          ? 'Upgrade to Pro for a 500MB limit.'
-          : 'Please select a smaller image.');
-
-      alertWarning.style.display = 'block';
-
-      fileInput.value = '';
-      return;
-    }
-
-    // Clean up previous image URL
-    if (originalImageURL) {
-      URL.revokeObjectURL(originalImageURL);
-      originalImageURL = null;
-    }
-
+  
+  document.getElementById('img-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if(!file) return;
     originalFile = file;
-    originalImage = null;
+    document.getElementById('file-info').textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    document.getElementById('controls').style.display = 'block';
+    document.getElementById('upload-area').style.borderColor = 'var(--color-success)';
+  });
 
-    const imageURL = URL.createObjectURL(file);
-    originalImageURL = imageURL;
+  function compressImage() {
+    if(!originalFile) return;
+    const quality = document.getElementById('quality').value / 100;
+    const btn = document.getElementById('compress-btn');
+    btn.textContent = "Compressing..."; btn.disabled = true;
 
-    const img = new Image();
-
-    img.onload = () => {
-
-      originalImage = img;
-
-      dropZone.style.display = 'none';
-      settingsArea.style.display = 'block';
-      resultBox.style.display = 'none';
-
-      alertInfo.textContent =
-        `Your image is ${formatSize(file.size)}. Maximum allowed: ${formatSize(maxSize)}.`;
-
-      alertInfo.style.display = 'block';
-
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        
+        canvas.toBlob(function(blob) {
+          const origKB = (originalFile.size / 1024).toFixed(1);
+          const newKB = (blob.size / 1024).toFixed(1);
+          
+          document.getElementById('size-stats').innerHTML = `Original: <b>${origKB} KB</b> <br> Compressed: <b style="color:var(--color-primary);">${newKB} KB</b>`;
+          
+          const url = URL.createObjectURL(blob);
+          document.getElementById('preview-img').src = url;
+          document.getElementById('download-btn').href = url;
+          document.getElementById('download-btn').download = 'compressed_' + originalFile.name;
+          
+          document.getElementById('result-area').style.display = 'block';
+          document.getElementById('controls').style.display = 'none';
+        }, 'image/jpeg', quality);
+      };
+      img.src = event.target.result;
     };
-
-    img.onerror = () => {
-
-      alertWarning.textContent = 'Unable to load this image. Please try another file.';
-      alertWarning.style.display = 'block';
-
-      URL.revokeObjectURL(imageURL);
-      originalImageURL = null;
-      originalImage = null;
-      originalFile = null;
-
-      fileInput.value = '';
-
-    };
-
-    img.src = imageURL;
+    reader.readAsDataURL(originalFile);
   }
-
-  // File selection
-  dropZone.addEventListener('click', () => fileInput.click());
-
-  dropZone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    dropZone.classList.add('dragover');
-  });
-
-  dropZone.addEventListener('dragleave', () => {
-    dropZone.classList.remove('dragover');
-  });
-
-  dropZone.addEventListener('drop', (e) => {
-
-    e.preventDefault();
-    dropZone.classList.remove('dragover');
-
-    if (e.dataTransfer.files.length) {
-      handleFile(e.dataTransfer.files[0]);
-    }
-
-  });
-
-  fileInput.addEventListener('change', (e) => {
-
-    if (e.target.files.length) {
-      handleFile(e.target.files[0]);
-    }
-
-  });
-
-  // Compression process
-  compressBtn.addEventListener('click', async () => {
-
-    if (!originalImage || !originalFile) return;
-
-    compressBtn.disabled = true;
-    compressBtn.textContent = 'Processing... Please wait';
-
-    alertInfo.style.display = 'none';
-    alertWarning.style.display = 'none';
-
-    try {
-
-      const targetSizeInput =
-        document.getElementById('target-size').value;
-
-      const targetUnit =
-        document.getElementById('target-unit').value;
-
-      let targetBytes = 0;
-
-      if (targetSizeInput) {
-
-        const targetValue = parseFloat(targetSizeInput);
-
-        if (!Number.isFinite(targetValue) || targetValue <= 0) {
-          throw new Error('Please enter a valid target size.');
-        }
-
-        targetBytes = targetValue;
-
-        if (targetUnit === 'MB') {
-          targetBytes *= 1024 * 1024;
-        } else {
-          targetBytes *= 1024;
-        }
-
-      }
-
-      // Check if image is already smaller than target
-      if (targetBytes > 0 && originalFile.size <= targetBytes) {
-
-        alertWarning.textContent =
-          `Your image is already ${formatSize(originalFile.size)}, which is smaller than your target (${targetSizeInput} ${targetUnit}). No compression needed!`;
-
-        alertWarning.style.display = 'block';
-
-        resultBox.style.display = 'block';
-
-        document.getElementById('result-image').src = originalImage.src;
-
-        document.getElementById('orig-size').textContent =
-          formatSize(originalFile.size);
-
-        document.getElementById('new-size').textContent =
-          formatSize(originalFile.size);
-
-        document.getElementById('saved-percent').textContent = '0%';
-
-        document.getElementById('save-details').textContent =
-          'Image was not compressed because it was already within the target size.';
-
-        const downloadBtn = document.getElementById('download-btn');
-
-        downloadBtn.href = originalImage.src;
-        downloadBtn.download = originalFile.name;
-
-        settingsArea.style.display = 'none';
-
-        return;
-      }
-
-      // Canvas setup
-      const canvas = document.createElement('canvas');
-
-      let width = originalImage.width;
-      let height = originalImage.height;
-
-      // Max width for standard compression
-      const MAX_WIDTH = 1920;
-
-      if (width > MAX_WIDTH && !targetBytes) {
-
-        height = Math.round((height * MAX_WIDTH) / width);
-        width = MAX_WIDTH;
-
-      }
-
-      canvas.width = width;
-      canvas.height = height;
-
-      const ctx = canvas.getContext('2d');
-
-      if (!ctx) {
-        throw new Error('Your browser does not support image compression.');
-      }
-
-      ctx.drawImage(originalImage, 0, 0, width, height);
-
-      let blob = null;
-
-      // Smart compression
-      if (targetBytes > 0) {
-
-        let quality = 0.9;
-        let attempts = 0;
-
-        while (attempts < 15) {
-
-          blob = await new Promise(resolve => {
-            canvas.toBlob(resolve, 'image/jpeg', quality);
-          });
-
-          if (!blob) {
-            throw new Error('Image compression failed.');
-          }
-
-          if (blob.size <= targetBytes) {
-            break;
-          }
-
-          quality -= 0.1;
-
-          if (quality < 0.2) {
-
-            width = Math.max(1, Math.round(width * 0.8));
-            height = Math.max(1, Math.round(height * 0.8));
-
-            canvas.width = width;
-            canvas.height = height;
-
-            ctx.drawImage(originalImage, 0, 0, width, height);
-
-            quality = 0.7;
-
-          }
-
-          attempts++;
-
-        }
-
-      } else {
-
-        blob = await new Promise(resolve => {
-          canvas.toBlob(resolve, 'image/jpeg', 0.7);
-        });
-
-      }
-
-      if (!blob) {
-        throw new Error('Could not generate compressed image.');
-      }
-
-      // Show results
-      const url = URL.createObjectURL(blob);
-
-      document.getElementById('result-image').src = url;
-
-      document.getElementById('orig-size').textContent =
-        formatSize(originalFile.size);
-
-      document.getElementById('new-size').textContent =
-        formatSize(blob.size);
-
-      const savedBytes = originalFile.size - blob.size;
-
-      const savedPercent =
-        (savedBytes / originalFile.size) * 100;
-
-      if (savedBytes <= 0) {
-
-        alertWarning.textContent =
-          'Could not compress further without losing too much quality. Here is the best result.';
-
-        alertWarning.style.display = 'block';
-
-        document.getElementById('saved-percent').textContent = '0%';
-
-        document.getElementById('save-details').textContent = '';
-
-      } else {
-
-        document.getElementById('saved-percent').textContent =
-          savedPercent.toFixed(1) + '%';
-
-        document.getElementById('save-details').textContent =
-          `You saved ${formatSize(savedBytes)} of space!`;
-
-      }
-
-      const downloadBtn = document.getElementById('download-btn');
-
-      downloadBtn.href = url;
-
-      downloadBtn.download =
-        'compressed_' +
-        originalFile.name.replace(/\.[^/.]+$/, '') +
-        '.jpg';
-
-      settingsArea.style.display = 'none';
-      resultBox.style.display = 'block';
-
-    } catch (error) {
-
-      console.error('Compression error:', error);
-
-      alertWarning.textContent =
-        error.message || 'Something went wrong during compression.';
-
-      alertWarning.style.display = 'block';
-
-    } finally {
-
-      compressBtn.textContent = 'Compress Image';
-      compressBtn.disabled = false;
-
-    }
-
-  });
-
 </script>
-
-</body>
-</html>
+</body></html>
