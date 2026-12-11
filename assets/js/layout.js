@@ -107,43 +107,38 @@
   document.addEventListener('DOMContentLoaded', function() {
     // 1. Header Replace
     const oldHeader = document.querySelector('header');
-    if (oldHeader) {
-      oldHeader.outerHTML = newHeaderHTML;
-    } else {
-      document.body.insertAdjacentHTML('afterbegin', newHeaderHTML);
-    }
+    if (oldHeader) oldHeader.outerHTML = newHeaderHTML;
+    else document.body.insertAdjacentHTML('afterbegin', newHeaderHTML);
 
     // 2. Footer Replace
     const oldFooter = document.querySelector('footer');
-    if (oldFooter) {
-      oldFooter.outerHTML = newFooterHTML;
-    } else {
-      document.body.insertAdjacentHTML('beforeend', newFooterHTML);
-    }
+    if (oldFooter) oldFooter.outerHTML = newFooterHTML;
+    else document.body.insertAdjacentHTML('beforeend', newFooterHTML);
 
     // 3. Year Update
     const yearEl = document.getElementById('year');
     if(yearEl) yearEl.textContent = new Date().getFullYear();
 
-    // 4. Mobile Menu Fix
+    // 4. Mobile Menu
     const menuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
     if (menuBtn && mobileMenu) {
       const newBtn = menuBtn.cloneNode(true);
       menuBtn.parentNode.replaceChild(newBtn, menuBtn);
-      
       newBtn.addEventListener('click', function () {
         const open = mobileMenu.classList.toggle('open');
         newBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
 
-    // 5. Login Status Update
+    // 5. Login Status & Vistor Tracking (Master Init)
     if (window.supabase) {
       const client = window.supabase.createClient(
         "https://vstehjndnusosehzjmab.supabase.co", 
         "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
       );
+      
+      // A. Login Status check karein
       client.auth.getSession().then(({ data: { session } }) => {
         if (session) {
           const login = document.getElementById("nav-auth-link");
@@ -159,6 +154,24 @@
           }
         }
       });
+
+      // B. Har visit ko database mein save karein
+      fetch('https://api.ipify.org?format=json')
+        .then(res => res.json())
+        .then(data => {
+          client.from('visitor_logs').insert([{ 
+            user_email: 'Visitor', 
+            ip_address: data.ip 
+          }]).then(() => {
+            console.log("✅ Visit tracked in database");
+          });
+        })
+        .catch(() => {
+          client.from('visitor_logs').insert([{ 
+            user_email: 'Visitor', 
+            ip_address: 'Unknown' 
+          }]);
+        });
     }
 
     // 6. Newsletter Form Logic
@@ -172,7 +185,6 @@
         const email = emailInput.value.trim();
 
         if (!email) return;
-
         btn.textContent = "Subscribing...";
         btn.disabled = true;
         msg.style.display = 'none';
@@ -187,17 +199,13 @@
           const { error } = await client.from('newsletter_subscribers').insert([{ email: email }]);
 
           if (error) {
-            if (error.code === '23505') {
-              throw new Error("This email is already subscribed!");
-            }
+            if (error.code === '23505') throw new Error("This email is already subscribed!");
             throw error;
           }
-
           msg.style.display = 'block';
           msg.style.color = 'var(--color-success)';
           msg.textContent = '✅ Subscribed successfully!';
           form.reset();
-
         } catch (err) {
           msg.style.display = 'block';
           msg.style.color = 'var(--color-error)';
@@ -210,30 +218,3 @@
     }
   });
 })();
-
-/* ==========================================
-   Master Visitor Tracker (Ek hi dafa chalega)
-   ========================================== */
-document.addEventListener('DOMContentLoaded', function() {
-  if (window.supabase) {
-    const client = window.supabase.createClient(
-      "https://vstehjndnusosehzjmab.supabase.co", 
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
-    );
-
-    fetch('https://api.ipify.org?format=json')
-      .then(res => res.json())
-      .then(data => {
-        client.from('visitor_logs').insert([{ 
-          user_email: 'Visitor', 
-          ip_address: data.ip 
-        }]);
-      })
-      .catch(() => {
-        client.from('visitor_logs').insert([{ 
-          user_email: 'Visitor', 
-          ip_address: 'Unknown' 
-        }]);
-      });
-  }
-});
