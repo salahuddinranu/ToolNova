@@ -1,36 +1,189 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head><meta charset="UTF-8" /><title>Text to Speech — ToolNova</title><link rel="stylesheet" href="/assets/css/style.css" /><script src="/assets/js/theme.js"></script><script src="/assets/js/app.js" defer></script></head>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Text to Speech — ToolNova</title>
+<link rel="stylesheet" href="/assets/css/style.css" />
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/app.js" defer></script>
+</head>
 <body>
-<header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul></nav></div></header>
-<main class="container" style="max-width:600px;padding:3rem 1rem;">
-  <h1>Text to Speech</h1>
-  <textarea id="text" placeholder="Enter text..." style="width:100%;height:120px;padding:1rem;margin-bottom:1rem;border-radius:8px;"></textarea>
-  <select id="voice" style="width:100%;padding:1rem;margin-bottom:1rem;border-radius:8px;"></select>
-  <button onclick="speak()" class="btn btn-primary" style="width:100%;">Speak & Download</button>
+<header class="site-header">
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/all-tools.html">All Tools</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="container" style="max-width:680px;padding:3rem 1rem;">
+  <h1 style="font-size:2rem;font-weight:800;margin-bottom:0.5rem;">🔉 Text to Speech</h1>
+  <p style="color:var(--color-text-secondary);margin-bottom:1.5rem;">
+    Type text, choose a voice, then Speak or Download separately.
+  </p>
+
+  <textarea id="text" placeholder="Enter text..."
+    style="width:100%;height:120px;padding:1rem;margin-bottom:1rem;border-radius:8px;border:1px solid var(--color-border);background:var(--color-bg);color:var(--color-text);font-size:1rem;resize:vertical;">Hello, welcome to ToolNova. This is a text to speech demo.</textarea>
+
+  <label for="voice" style="font-weight:600;display:block;margin-bottom:0.4rem;">Voice (Language · Type · Name)</label>
+  <select id="voice"
+    style="width:100%;padding:1rem;margin-bottom:1rem;border-radius:8px;border:1px solid var(--color-border);background:var(--color-bg);color:var(--color-text);">
+    <option value="">Loading voices...</option>
+  </select>
+
+  <div style="margin-bottom:1rem;">
+    <label for="rate" style="font-weight:600;display:block;margin-bottom:0.3rem;">Speed: <span id="rate-val">1.0</span>x</label>
+    <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1" style="width:100%;" />
+  </div>
+
+  <div style="margin-bottom:1.5rem;">
+    <label for="pitch" style="font-weight:600;display:block;margin-bottom:0.3rem;">Pitch: <span id="pitch-val">1.0</span></label>
+    <input id="pitch" type="range" min="0.3" max="2" step="0.1" value="1" style="width:100%;" />
+  </div>
+
+  <!-- Speak and Download SEPARATE -->
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <button id="speak-btn" class="btn btn-primary" style="flex:1;min-width:150px;">🔊 Speak</button>
+    <button id="download-btn" class="btn btn-secondary" style="flex:1;min-width:150px;">⬇️ Download Audio</button>
+    <button id="stop-btn" class="btn btn-ghost" style="min-width:100px;">⏹ Stop</button>
+  </div>
+
+  <p style="font-size:0.8rem;color:var(--color-text-muted);margin-top:1rem;">
+    ℹ️ Speak plays the voice instantly. Download records the speech in real time (keep this tab open). Some browsers/devices may not allow system audio recording — in that case use Speak.
+  </p>
 </main>
+
 <script>
-  let voices = [];
-  function loadVoices() {
-    voices = speechSynthesis.getVoices();
-    const sel = document.getElementById('voice');
-    sel.innerHTML = voices.map((v, i) => `<option value="${i}">${v.name} (${v.lang})</option>`).join('');
+(function () {
+  var textEl = document.getElementById('text');
+  var voiceSel = document.getElementById('voice');
+  var rateEl = document.getElementById('rate');
+  var pitchEl = document.getElementById('pitch');
+  var rateVal = document.getElementById('rate-val');
+  var pitchVal = document.getElementById('pitch-val');
+  var speakBtn = document.getElementById('speak-btn');
+  var dlBtn = document.getElementById('download-btn');
+  var stopBtn = document.getElementById('stop-btn');
+
+  var allVoices = [];
+  var rec = null;
+
+  // ---------- Voice description (language + type) ----------
+  function describeVoice(v) {
+    var n = (v.name || '').toLowerCase();
+    var lang = v.lang || 'unknown';
+
+    var gender = 'Neutral';
+    if (/female|woman|samantha|victoria|karen|moira|tessa|zira|hazel|susan|uzma|female/.test(n)) gender = 'Female';
+    if (/male|man|alex|daniel|fred|david|mark|george|james|\bmale\b/.test(n)) gender = 'Male';
+
+    var style = 'Adult';
+    if (/child|kid|junior/.test(n)) style = 'Child';
+    if (/robot|synthetic/.test(n)) style = 'Robot';
+    if (/alien/.test(n)) style = 'Alien';
+    if (/old|grand|elder/.test(n)) style = 'Old Man';
+    if (/baby/.test(n)) style = 'Baby';
+
+    return lang + ' · ' + gender + ' · ' + style;
   }
-  speechSynthesis.onvoiceschanged = loadVoices;
+
+  // ---------- Load voices ----------
+  function loadVoices() {
+    allVoices = window.speechSynthesis.getVoices();
+    if (!allVoices.length) return;
+    voiceSel.innerHTML = '';
+    allVoices.forEach(function (v, i) {
+      var opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = describeVoice(v) + ' — ' + v.name;
+      voiceSel.appendChild(opt);
+    });
+    var enIdx = -1;
+    for (var i = 0; i < allVoices.length; i++) {
+      if ((allVoices[i].lang || '').toLowerCase().indexOf('en') === 0) { enIdx = i; break; }
+    }
+    if (enIdx >= 0) voiceSel.value = enIdx;
+  }
+
+  window.speechSynthesis.onvoiceschanged = loadVoices;
   loadVoices();
 
-  function speak() {
-    const text = document.getElementById('text').value;
-    const voiceIndex = document.getElementById('voice').value;
-    if(!text) return alert("Enter text.");
-    
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voices[voiceIndex];
-    
-    // Downloading is tricky in browser speech API, so we just play it.
-    // For real download, a server API is needed.
-    speechSynthesis.speak(utterance);
-    alert("Audio is playing. (Download requires backend setup)");
+  // ---------- Sliders ----------
+  rateEl.addEventListener('input', function () { rateVal.textContent = rateEl.value; });
+  pitchEl.addEventListener('input', function () { pitchVal.textContent = pitchEl.value; });
+
+  // ---------- Build utterance ----------
+  function buildUtterance() {
+    var text = (textEl.value || '').trim();
+    if (!text) { alert('Please enter some text first.'); return null; }
+    var u = new SpeechSynthesisUtterance(text);
+    var idx = parseInt(voiceSel.value, 10);
+    if (!isNaN(idx) && allVoices[idx]) u.voice = allVoices[idx];
+    u.rate = parseFloat(rateEl.value);
+    u.pitch = parseFloat(pitchEl.value);
+    return u;
   }
+
+  // ---------- SPEAK ----------
+  speakBtn.addEventListener('click', function () {
+    window.speechSynthesis.cancel();
+    var u = buildUtterance();
+    if (u) window.speechSynthesis.speak(u);
+  });
+
+  // ---------- STOP ----------
+  stopBtn.addEventListener('click', function () {
+    window.speechSynthesis.cancel();
+    if (rec && rec.state === 'recording') {
+      try { rec.stop(); } catch (e) {}
+    }
+  });
+
+  // ---------- DOWNLOAD ----------
+  dlBtn.addEventListener('click', function () {
+    var u = buildUtterance();
+    if (!u) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('Download is not supported in this browser. Please use the Speak button.');
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var mediaRec = new MediaRecorder(stream);
+      var chunks = [];
+      rec = mediaRec;
+
+      mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+
+      mediaRec.onstop = function () {
+        var blob = new Blob(chunks, { type: 'audio/webm' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'toolnova-tts-' + Date.now() + '.webm';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        stream.getTracks().forEach(function (t) { t.stop(); });
+      };
+
+      mediaRec.start();
+      window.speechSynthesis.speak(u);
+      u.onend = function () {
+        if (mediaRec.state === 'recording') mediaRec.stop();
+      };
+    }).catch(function () {
+      alert('Download needs microphone permission. On some devices system audio recording is blocked — please use the Speak button instead.');
+    });
+  });
+})();
 </script>
-</body></html>
+</body>
+</html>
