@@ -103,6 +103,7 @@
         <p style="margin:0; font-size:0.85rem; color:var(--color-text-secondary);">Fast access & Offline mode for Pro users.</p>
       </div>
     </div>
+    <button id="pwa-install-btn-home" class="btn btn-primary" style="font-size:0.9rem; margin: 0 auto; display: none;" onclick="installPWAHome()">📲 Install App</button>
     <a href="/toolnova-app.apk" class="btn btn-primary" style="font-size:0.9rem; margin: 0 auto;" download onclick="trackDownload()">Download App</a>
   </div>
 
@@ -247,6 +248,22 @@
     if (recentSection) recentSection.style.display = 'none';
     if (recentGrid) recentGrid.innerHTML = '';
     if (window.showToast) window.showToast("History cleared successfully!", "success");
+  };
+
+  // PWA Install Home Page Logic
+  let deferredPromptHome;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPromptHome = e;
+    const btn = document.getElementById('pwa-install-btn-home');
+    if (btn) btn.style.display = 'block';
+  });
+
+  window.installPWAHome = async function() {
+    if (deferredPromptHome) {
+      deferredPromptHome.prompt();
+      deferredPromptHome = null;
+    }
   };
 </script>
 <style>
