@@ -11,14 +11,12 @@
   <meta name="google-site-verification" content="sapssRFC63xczHbnxbQ4AmfhWfEh0ocIPvqTHiASXZg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://toolnova-app.pages.dev/" />
   <meta property="og:title" content="ToolNova — Every Tool You Need." />
   <meta property="og:description" content="Free all-in-one platform with PDF, image, text, developer, calculator, security and AI tools." />
   <meta property="og:image" content="https://toolnova-app.pages.dev/assets/og-image.jpg" />
 
-  <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
   <meta property="twitter:url" content="https://toolnova-app.pages.dev/" />
   <meta property="twitter:title" content="ToolNova — Every Tool You Need." />
@@ -31,7 +29,6 @@
   
   <script src="/assets/js/theme.js"></script>
   
-  <!-- PWA Setup -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#6366f1" />
   <meta name="mobile-web-app-capable" content="yes">
@@ -40,7 +37,6 @@
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-JC84DM320N"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -59,7 +55,6 @@
 </head>
 <body>
 
-<!-- GLOBAL HEADER (layout.js will inject the actual header here) -->
 <header class="site-header" id="global-header-placeholder"></header>
 
 <main>
@@ -100,7 +95,6 @@
     </div>
   </section>
 
-  <!-- PWA App Download Banner -->
   <div id="pwa-banner" style="display:none; background:var(--color-primary-light); border:1px solid var(--color-primary); padding:1rem; border-radius:12px; margin: 2rem auto; max-width: 800px; text-align: center; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 90%;">
     <div style="display:flex; align-items:center; gap:1rem; margin: 0 auto;">
       <span style="font-size:2rem;">📱</span>
@@ -112,12 +106,10 @@
     <a href="/toolnova-app.apk" class="btn btn-primary" style="font-size:0.9rem; margin: 0 auto;" download onclick="trackDownload()">Download App</a>
   </div>
 
-  <!-- CATEGORIES SECTION -->
   <section id="categories" class="section" style="background:var(--color-bg-secondary);">
     <div class="container">
       <div class="section-header"><h2>Browse by Category</h2><p>Every category you need — from documents to developers.</p></div>
       
-      <!-- Skeleton Loader -->
       <div id="category-skeleton" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.5rem;">
         <div style="height:120px; background:var(--color-bg-tertiary); border-radius:12px; animation:pulse 1.5s infinite;"></div>
         <div style="height:120px; background:var(--color-bg-tertiary); border-radius:12px; animation:pulse 1.5s infinite;"></div>
@@ -125,7 +117,6 @@
         <div style="height:120px; background:var(--color-bg-tertiary); border-radius:12px; animation:pulse 1.5s infinite;"></div>
       </div>
 
-      <!-- Actual Grid -->
       <div class="category-grid" id="category-grid" style="display:none;"></div>
 
       <noscript>
@@ -136,9 +127,15 @@
     </div>
   </section>
 
+  <!-- RECENT TOOLS SECTION (Updated with Clear Button) -->
   <section class="section" id="recent-tools-section" style="display:none; padding-bottom:0;">
     <div class="container">
-      <div class="section-header" style="text-align:left; margin-bottom:1.5rem;"><h2 style="font-size:1.5rem;">Recently Used Tools</h2></div>
+      <div class="section-header" style="text-align:left; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <h2 style="font-size:1.5rem;">Recently Used Tools</h2>
+        <button onclick="clearRecentTools()" class="btn btn-ghost" style="font-size:0.85rem; color:var(--color-error); padding:0.4rem 0.8rem; border:1px solid var(--color-error);">
+          🗑️ Clear History
+        </button>
+      </div>
       <div class="tool-grid" id="recent-grid"></div>
     </div>
   </section>
@@ -187,10 +184,8 @@
   </section>
 </main>
 
-<!-- GLOBAL FOOTER (layout.js will inject the actual footer here) -->
 <footer class="site-footer" id="global-footer-placeholder"></footer>
 
-<!-- Scripts -->
 <script src="/assets/js/tools-registry.js"></script>
 <script src="/assets/js/app.js"></script>
 <script src="/assets/js/icons.js"></script>
@@ -214,7 +209,6 @@
         </a>
       `).join('');
       
-      // Skeleton Hide Karein, Actual Grid Show Karein
       if(catSkeleton) catSkeleton.style.display = 'none';
       if(catGrid) catGrid.style.display = 'grid';
     }
@@ -241,16 +235,27 @@
           if(!t) return '';
           return `<a class="tool-card" href="/tools/${t.category}/${t.id}.html"><div class="tool-icon">${t.icon}</div><h3>${t.name}</h3><p>${t.description}</p></a>`;
         }).join('');
+      } else {
+        recentSection.style.display = 'none';
       }
     }
   });
+
+  // Clear Recent Tools Function
+  window.clearRecentTools = function() {
+    localStorage.removeItem('toolnova_recent');
+    const recentSection = document.getElementById('recent-tools-section');
+    const recentGrid = document.getElementById('recent-grid');
+    if (recentSection) recentSection.style.display = 'none';
+    if (recentGrid) recentGrid.innerHTML = '';
+    if (window.showToast) window.showToast("History cleared successfully!", "success");
+  };
 </script>
 <style>
   @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr !important; } }
   @media (max-width: 768px) { .faq-grid { grid-template-columns: 1fr !important; } .footer-grid { grid-template-columns: 1fr !important; } }
 </style>
 
-<!-- Auth & Header/Footer Logic -->
 <script>
 (function () {
   const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
@@ -258,12 +263,6 @@
   const CREATOR_EMAIL = "salahuddinranu@gmail.com";
 
   document.addEventListener("DOMContentLoaded", async function() {
-    // 1. Header aur Footer Load Karein
-    const headerPlaceholder = document.querySelector('header.site-header');
-    const footerPlaceholder = document.querySelector('footer.site-footer');
-    
-    // layout.js ka code yahan inject hoga (jo humne app.js mein load kiya hai)
-    
     try {
       if (!window.supabase) return;
       const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
