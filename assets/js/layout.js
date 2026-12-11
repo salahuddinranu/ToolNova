@@ -1,11 +1,11 @@
-/* ToolNova Global Layout (Header & Footer) */
+/* ToolNova Global Layout (Auto-Replacer) */
 document.addEventListener('DOMContentLoaded', function() {
   
   const currentPath = window.location.pathname;
   
-  // 1. Header HTML
-  const headerHTML = `
-  <header class="site-header">
+  // 1. Nayi Header aur Footer ka HTML
+  const newHeaderHTML = `
+  <header class="site-header" id="global-header">
     <div class="container">
       <nav class="nav" aria-label="Main navigation">
         <a href="/" class="logo" aria-label="ToolNova home">
@@ -40,9 +40,8 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
   </header>`;
 
-  // 2. Footer HTML
-  const footerHTML = `
-  <footer class="site-footer">
+  const newFooterHTML = `
+  <footer class="site-footer" id="global-footer">
     <div class="container">
       <div class="footer-grid" style="grid-template-columns: 2fr 1fr 1fr 1fr 1fr;">
         <div class="footer-col">
@@ -89,29 +88,38 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
   </footer>`;
 
-  // 3. Header ko inject karein (agar page par pehle se header nahi hai)
-  const headerPlaceholder = document.getElementById('global-header');
-  if (headerPlaceholder) {
-    headerPlaceholder.outerHTML = headerHTML;
+  // 2. Purane Header/Footer ko dhoond kar naye se replace karein
+  const existingHeader = document.querySelector('header.site-header') || document.querySelector('header');
+  if (existingHeader) {
+    existingHeader.outerHTML = newHeaderHTML;
+  } else {
+    // Agar page par header nahi hai (jaise kisi specific tool mein), to body ke shuru mein daal dein
+    document.body.insertAdjacentHTML('afterbegin', newHeaderHTML);
   }
 
-  // 4. Footer ko inject karein
-  const footerPlaceholder = document.getElementById('global-footer');
-  if (footerPlaceholder) {
-    footerPlaceholder.outerHTML = footerHTML;
+  const existingFooter = document.querySelector('footer.site-footer') || document.querySelector('footer');
+  if (existingFooter) {
+    existingFooter.outerHTML = newFooterHTML;
+  } else {
+    // Agar footer nahi hai, to body ke aakhir mein daal dein
+    document.body.insertAdjacentHTML('beforeend', newFooterHTML);
   }
 
-  // 5. Footer mein year update karein
+  // 3. Year Update Karein
   const yearEl = document.getElementById('year');
   if(yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // 6. Mobile Menu Logic (Jo nayi header ke sath kaam karega)
+  // 4. Mobile Menu Logic (Nayi header ke sath)
   const menuBtn = document.getElementById('mobile-menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
   if (menuBtn && mobileMenu) {
-    menuBtn.addEventListener('click', function () {
+    // Purane event listeners hata dein (agar koi hain)
+    const newMenuBtn = menuBtn.cloneNode(true);
+    menuBtn.parentNode.replaceChild(newMenuBtn, menuBtn);
+    
+    newMenuBtn.addEventListener('click', function () {
       const open = mobileMenu.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      newMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }
 });
