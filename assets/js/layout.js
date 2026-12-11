@@ -1,50 +1,46 @@
-/* ToolNova Smart Auto Layout (Header & Footer) */
+/* ToolNova Smart Global Layout */
 (function() {
   const currentPath = window.location.pathname;
 
-  // 1. Nayi Header ka HTML
   const newHeaderHTML = `
-  <div class="site-header-wrapper">
-    <header class="site-header">
-      <div class="container">
-        <nav class="nav" aria-label="Main navigation">
-          <a href="/" class="logo" aria-label="ToolNova home">
-            <span class="logo-mark">T</span>
-            <span>ToolNova</span>
-          </a>
-          <ul class="nav-links">
-            <li><a href="/" class="${currentPath === '/' ? 'active' : ''}">Home</a></li>
-            <li><a href="/all-tools.html" class="${currentPath.includes('all-tools') ? 'active' : ''}">All Tools</a></li>
-            <li><a href="/about.html" class="${currentPath.includes('about') ? 'active' : ''}">About</a></li>
-            <li><a href="/contact.html" class="${currentPath.includes('contact') ? 'active' : ''}">Contact</a></li>
-            <li><a href="/pro.html" class="${currentPath.includes('pro') ? 'active' : ''}" style="color:var(--color-primary); font-weight:bold;">⭐ Pro</a></li>
-            <li id="nav-auth-link"><a href="/login.html" style="color:var(--color-primary);">Log In</a></li>
-          </ul>
-          <div class="nav-actions">
-            <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode">
-              <span id="theme-icon">🌙</span>
-            </button>
-            <button onclick="document.getElementById('global-search')?.focus(); window.scrollTo({top: 0, behavior: 'smooth'});" class="icon-btn" aria-label="Search tools">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            </button>
-            <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Open menu">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
-          </div>
-        </nav>
-        <div id="mobile-menu" class="mobile-menu">
-          <a href="/">Home</a>
-          <a href="/all-tools.html">All Tools</a>
-          <a href="/about.html">About</a>
-          <a href="/contact.html">Contact</a>
-          <a href="/pro.html">⭐ Go Pro</a>
-          <a href="/login.html" id="mobile-login-link" style="color:var(--color-primary);">Log In</a>
+  <header class="site-header">
+    <div class="container">
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/" class="logo" aria-label="ToolNova home">
+          <span class="logo-mark">T</span>
+          <span>ToolNova</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="/" class="${currentPath === '/' || currentPath === '/index.html' ? 'active' : ''}">Home</a></li>
+          <li><a href="/all-tools.html" class="${currentPath.includes('all-tools') ? 'active' : ''}">All Tools</a></li>
+          <li><a href="/about.html" class="${currentPath.includes('about') ? 'active' : ''}">About</a></li>
+          <li><a href="/contact.html" class="${currentPath.includes('contact') ? 'active' : ''}">Contact</a></li>
+          <li><a href="/pro.html" class="${currentPath.includes('pro') ? 'active' : ''}" style="color:var(--color-primary); font-weight:bold;">⭐ Pro</a></li>
+          <li id="nav-auth-link"><a href="/login.html" style="color:var(--color-primary);">Log In</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode">
+            <span id="theme-icon">🌙</span>
+          </button>
+          <button onclick="document.getElementById('global-search')?.focus(); window.scrollTo({top: 0, behavior: 'smooth'});" class="icon-btn" aria-label="Search tools">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </button>
+          <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Open menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
         </div>
+      </nav>
+      <div id="mobile-menu" class="mobile-menu">
+        <a href="/">Home</a>
+        <a href="/all-tools.html">All Tools</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/pro.html">⭐ Go Pro</a>
+        <a href="/login.html" id="mobile-login-link" style="color:var(--color-primary);">Log In</a>
       </div>
-    </header>
-  </div>`;
+    </div>
+  </header>`;
 
-  // 2. Nayi Footer ka HTML
   const newFooterHTML = `
   <footer class="site-footer">
     <div class="container">
@@ -94,41 +90,42 @@
     </div>
   </footer>`;
 
-  // 3. Auto-Replace Logic
   document.addEventListener('DOMContentLoaded', function() {
-    // Purana Header dhoondein aur replace karein
+    // 1. Header Replace
     const oldHeader = document.querySelector('header');
     if (oldHeader) {
       oldHeader.outerHTML = newHeaderHTML;
     } else {
-      // Agar header nahi hai, to body ke shuru mein dal dein
       document.body.insertAdjacentHTML('afterbegin', newHeaderHTML);
     }
 
-    // Purana Footer dhoondein aur replace karein
+    // 2. Footer Replace
     const oldFooter = document.querySelector('footer');
     if (oldFooter) {
       oldFooter.outerHTML = newFooterHTML;
     } else {
-      // Agar footer nahi hai, to body ke aakhir mein dal dein
       document.body.insertAdjacentHTML('beforeend', newFooterHTML);
     }
 
-    // Year Update
+    // 3. Year Update
     const yearEl = document.getElementById('year');
     if(yearEl) yearEl.textContent = new Date().getFullYear();
 
-    // Mobile Menu Logic
+    // 4. Mobile Menu Fix
     const menuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
     if (menuBtn && mobileMenu) {
-      menuBtn.addEventListener('click', function () {
+      // Purane listeners hatao
+      const newBtn = menuBtn.cloneNode(true);
+      menuBtn.parentNode.replaceChild(newBtn, menuBtn);
+      
+      newBtn.addEventListener('click', function () {
         const open = mobileMenu.classList.toggle('open');
-        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        newBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
 
-    // Auth Check (Login Status update in new header)
+    // 5. Login Status Update
     if (window.supabase) {
       const client = window.supabase.createClient(
         "https://vstehjndnusosehzjmab.supabase.co", 
