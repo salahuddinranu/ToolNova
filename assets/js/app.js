@@ -324,3 +324,11 @@
   });
 
 })();
+/* ==========================================
+   Auto Layout Loader (Injects Header/Footer)
+   ========================================== */
+(function() {
+  const script = document.createElement('script');
+  script.src = '/assets/js/layout.js';
+  document.head.appendChild(script);
+})();
