@@ -151,17 +151,17 @@
         document.getElementById('user-avatar').textContent = document.getElementById('user-name').textContent.charAt(0).toUpperCase();
       }
 
+      // Role check (Creator vs Pro vs Free)
       if (currentUser.email === ADMIN_EMAIL) {
         document.getElementById('creator-tag').style.display = 'inline-block';
         document.getElementById('admin-card').style.display = 'block';
         loadAdminStats();
-      } else if (profile.is_pro) {
+      } else if (profile.is_pro === true) {
         document.getElementById('pro-tag').style.display = 'inline-block';
-        localStorage.setItem('toolnova_is_pro', 'true'); // Save for Service Worker
+        // Note: localStorage wala insecure tareeqa hata diya gaya hai
       } else {
         document.getElementById('free-tag').style.display = 'inline-block';
         document.getElementById('pro-upsell').style.display = 'block';
-        localStorage.setItem('toolnova_is_pro', 'false');
       }
     }
   }
@@ -225,12 +225,10 @@
 
   window.logout = async function() {
     await supabaseClient.auth.signOut();
-    localStorage.removeItem('toolnova_is_pro');
     window.location.href = "/";
   }
 
   window.trackDownload = function() {
-    // Track APK download in database
     supabaseClient.from('app_downloads').insert([{ user_email: currentUser ? currentUser.email : 'Guest' }]);
   }
 
