@@ -31,7 +31,7 @@
     }
   });
 
-  // 2. Universal Tool Page Layout (Transitions, Breadcrumbs & Related Tools)
+  // 2. Universal Tool Page Layout (Breadcrumbs & Related Tools)
   window.addEventListener('DOMContentLoaded', function () {
     const path = window.location.pathname;
     if (path.includes('/tools/')) {
@@ -46,7 +46,6 @@
         if (tool && category) {
           const main = document.querySelector('main');
           
-          // Breadcrumb
           if (main) {
             const breadcrumb = document.createElement('nav');
             breadcrumb.style.cssText = 'font-size:0.85rem; color:var(--color-text-muted); margin-bottom:1.5rem; display:flex; gap:0.5rem; align-items:center;';
@@ -58,7 +57,6 @@
             main.insertBefore(breadcrumb, main.firstChild);
           }
 
-          // Related Tools
           const relatedTools = window.ToolNova.getToolsByCategory(categoryId).filter(t => t.id !== toolId && t.status === 'ready').slice(0, 4);
           if (relatedTools.length > 0) {
             const relatedSection = document.createElement('div');
@@ -171,13 +169,12 @@
     }
   });
 
-  // 5. Dynamic SEO & Smart AdSense for Tool Pages
+  // 5. Dynamic SEO & Smart Ad Slot for Tool Pages
   document.addEventListener('DOMContentLoaded', function() {
     const path = window.location.pathname;
     if (path.includes('/tools/') && window.ToolNova) {
       const parts = path.split('/');
       const toolId = parts[parts.length - 1].replace('.html', '');
-      const categoryId = parts[parts.length - 2];
       const tool = window.ToolNova.getToolById(toolId);
 
       if (tool) {
