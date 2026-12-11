@@ -115,7 +115,20 @@
     const { count: visitCount } = await supabaseClient.from('visitor_logs').select('*', { count: 'exact', head: true });
     document.getElementById('total-visits-count').textContent = visitCount || 0;
   }
+  async function loadNewsletter() {
+    const { data: subs } = await supabaseClient.from('newsletter_subscribers').select('*').order('subscribed_at', { ascending: false });
+    const tbody = document.getElementById('newsletter-list');
+    tbody.innerHTML = '';
+    
+    if(!subs || subs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">No subscribers yet.</td></tr>';
+      return;
+    }
 
+    subs.forEach(sub => {
+      tbody.innerHTML += `<tr><td>${sub.email}</td><td>${new Date(sub.subscribed_at).toLocaleDateString()}</td></tr>`;
+    });
+  }
   async function loadRequests() {
     const { data: requests, error } = await supabaseClient.from('pro_requests').select('*').order('created_at', { ascending: false });
     const tbody = document.getElementById('request-list');
