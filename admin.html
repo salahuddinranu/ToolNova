@@ -116,10 +116,21 @@
     document.getElementById('app-download-count').textContent = dlCount || 0;
   }
 
-  async function loadVisitors() {
-    const { data: logs } = await supabaseClient.from('visitor_logs').select('*').order('visit_time', { ascending: false });
-    if (logs) {
-      document.getElementById('total-visits-count').textContent = logs.length;
+    async function loadVisitors() {
+    const { data: logs, error } = await supabaseClient
+      .from('visitor_logs')
+      .select('*')
+      .order('visit_time', { ascending: false });
+
+    if (error) {
+      console.error("Error fetching visitors:", error);
+      return;
+    }
+
+    // Total Visits count update karein
+    const totalVisits = document.getElementById('total-visits-count');
+    if (totalVisits) {
+      totalVisits.textContent = logs.length;
     }
   }
 
