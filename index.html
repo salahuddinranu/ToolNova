@@ -127,7 +127,6 @@
     </div>
   </section>
 
-  <!-- RECENT TOOLS SECTION (Updated with Clear Button) -->
   <section class="section" id="recent-tools-section" style="display:none; padding-bottom:0;">
     <div class="container">
       <div class="section-header" style="text-align:left; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
@@ -241,7 +240,6 @@
     }
   });
 
-  // Clear Recent Tools Function
   window.clearRecentTools = function() {
     localStorage.removeItem('toolnova_recent');
     const recentSection = document.getElementById('recent-tools-section');
@@ -256,60 +254,8 @@
   @media (max-width: 768px) { .faq-grid { grid-template-columns: 1fr !important; } .footer-grid { grid-template-columns: 1fr !important; } }
 </style>
 
+<!-- Only track download, auth is handled by layout.js -->
 <script>
-(function () {
-  const SUPABASE_URL = "https://vstehjndnusosehzjmab.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA";
-  const CREATOR_EMAIL = "salahuddinranu@gmail.com";
-
-  document.addEventListener("DOMContentLoaded", async function() {
-    try {
-      if (!window.supabase) return;
-      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      const { data } = await client.auth.getSession();
-      const session = data.session;
-      if (!session) return;
-
-      const email = (session.user.email || "").trim().toLowerCase();
-      const isCreator = email === CREATOR_EMAIL;
-
-      const { data: profile } = await client.from("profiles").select("is_pro").eq("id", session.user.id).maybeSingle();
-      const isPro = isCreator || profile?.is_pro === true;
-
-      if (isPro) localStorage.setItem('toolnova_is_pro', 'true');
-      else localStorage.setItem('toolnova_is_pro', 'false');
-
-      const login = document.getElementById("nav-auth-link");
-      const mobileLogin = document.getElementById("mobile-login-link");
-      if (login) login.style.display = "none";
-      if (mobileLogin) mobileLogin.style.display = "none";
-
-      const proLink = document.getElementById("nav-pro-link");
-      const mobileProLink = document.getElementById("mobile-pro-link");
-      if (proLink) proLink.style.display = "none";
-      if (mobileProLink) mobileProLink.style.display = "none";
-
-      const nav = document.querySelector(".nav-links");
-      if (nav && !document.getElementById("nav-dash")) {
-        const li = document.createElement("li");
-        li.innerHTML = `<a href="/dashboard.html" id="nav-dash" style="font-weight:bold; color:var(--color-primary);">Dashboard</a>`;
-        nav.appendChild(li);
-      }
-
-      const mobileMenu = document.getElementById("mobile-menu");
-      if (mobileMenu && !document.getElementById("mobile-dash")) {
-        const a = document.createElement("a");
-        a.href = "/dashboard.html"; a.id = "mobile-dash"; a.textContent = "Dashboard"; a.style.fontWeight = "bold"; a.style.color = "var(--color-primary)";
-        mobileMenu.appendChild(a);
-      }
-
-      const footerAdmin = document.querySelector('.footer-col a[href="/admin.html"]');
-      if (footerAdmin) footerAdmin.closest("li").style.display = isCreator ? "" : "none";
-
-    } catch (error) { console.error("Auth Error:", error); }
-  });
-})();
-
 function trackDownload() {
   if(!window.supabase) return;
   const client = window.supabase.createClient("https://vstehjndnusosehzjmab.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA");
