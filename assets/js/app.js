@@ -15,20 +15,6 @@
         menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
-
-    const searchInput = document.getElementById('global-search');
-    const searchBox = document.getElementById('global-search-form');
-    if (searchBox && searchInput) {
-      searchBox.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const q = searchInput.value.trim();
-        if (q) {
-          window.location.href = '/all-tools.html?q=' + encodeURIComponent(q);
-        } else {
-          window.location.href = '/all-tools.html';
-        }
-      });
-    }
   });
 
   // 2. Universal Tool Page Layout (Breadcrumbs & Related Tools)
@@ -87,10 +73,11 @@
     }
   });
 
-  // 3. Live Search Dropdown (Smart Suggestions)
+  // 3. SMART SEARCH (Home & All Tools) - No API Key exposed here
   document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('global-search');
-    const searchBox = document.getElementById('global-search-form');
+    const searchInput = document.getElementById('global-search') || document.getElementById('search-input');
+    const searchBox = document.getElementById('global-search-form') || searchInput?.closest('.search-box');
+    
     if (!searchInput || !searchBox) return;
 
     const dropdown = document.createElement('div');
@@ -169,7 +156,7 @@
     }
   });
 
-  // 5. Dynamic SEO & Smart Ad Slot for Tool Pages
+  // 5. Dynamic SEO & Smart Ad Slot
   document.addEventListener('DOMContentLoaded', function() {
     const path = window.location.pathname;
     if (path.includes('/tools/') && window.ToolNova) {
@@ -198,7 +185,7 @@
     }
   });
 
-  // 5.5 Privacy Badge for Tool Pages
+  // 5.5 Privacy Badge
   document.addEventListener('DOMContentLoaded', function() {
     const path = window.location.pathname;
     if (path.includes('/tools/') && window.ToolNova) {
@@ -228,7 +215,7 @@
     }
   });
 
-  // 6. Auto Tool Instructions & FAQ
+  // 6. Auto Tool Instructions
   document.addEventListener('DOMContentLoaded', function() {
     const path = window.location.pathname;
     if (path.includes('/tools/')) {
@@ -367,13 +354,4 @@
     });
   });
 
-})();
-
-/* ==========================================
-   Auto Layout Loader
-   ========================================== */
-(function() {
-  const script = document.createElement('script');
-  script.src = '/assets/js/layout.js';
-  document.head.appendChild(script);
 })();
