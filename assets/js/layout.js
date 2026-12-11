@@ -131,7 +131,7 @@
       });
     }
 
-    // 5. Login Status & Vistor Tracking (Master Init)
+    // 5. Login Status & Visitor Tracking (Master Init)
     if (window.supabase) {
       const client = window.supabase.createClient(
         "https://vstehjndnusosehzjmab.supabase.co", 
@@ -155,22 +155,29 @@
         }
       });
 
-      // B. Har visit ko database mein save karein
+      // B. Har visit ko database mein save karein (Error Handling ke sath)
       fetch('https://api.ipify.org?format=json')
         .then(res => res.json())
         .then(data => {
           client.from('visitor_logs').insert([{ 
             user_email: 'Visitor', 
             ip_address: data.ip 
-          }]).then(() => {
-            console.log("✅ Visit tracked in database");
+          }]).then(({ error }) => {
+            if (error) {
+              console.error("❌ Supabase Insert Error:", error.message);
+            } else {
+              console.log("✅ Visit tracked in database successfully");
+            }
           });
         })
         .catch(() => {
           client.from('visitor_logs').insert([{ 
             user_email: 'Visitor', 
             ip_address: 'Unknown' 
-          }]);
+          }]).then(({ error }) => {
+            if (error) console.error("❌ Supabase Insert Error (Unknown IP):", error.message);
+            else console.log("✅ Visit tracked (Unknown IP)");
+          });
         });
     }
 
