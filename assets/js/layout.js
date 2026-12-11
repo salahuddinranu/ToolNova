@@ -129,7 +129,6 @@
     const menuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
     if (menuBtn && mobileMenu) {
-      // Purane listeners hatao
       const newBtn = menuBtn.cloneNode(true);
       menuBtn.parentNode.replaceChild(newBtn, menuBtn);
       
@@ -188,7 +187,7 @@
           const { error } = await client.from('newsletter_subscribers').insert([{ email: email }]);
 
           if (error) {
-            if (error.code === '23505') { // Unique violation (already subscribed)
+            if (error.code === '23505') {
               throw new Error("This email is already subscribed!");
             }
             throw error;
@@ -211,35 +210,9 @@
     }
   });
 })();
-/* Track Visits on Every Page Load */
-document.addEventListener('DOMContentLoaded', function() {
-  if (window.supabase) {
-    const client = window.supabase.createClient(
-      "https://vstehjndnusosehzjmab.supabase.co", 
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
-    );
-    
-    // Fetch IP Address (Free API)
-    fetch('https://api.ipify.org?format=json')
-      .then(res => res.json())
-      .then(data => {
-        // Save Visit Log
-        client.from('visitor_logs').insert([{ 
-          user_email: 'Visitor', // Ya login user ka email
-          ip_address: data.ip 
-        }]);
-      })
-      .catch(() => {
-        // Agar IP na mile to Unknown
-        client.from('visitor_logs').insert([{ 
-          user_email: 'Visitor', 
-          ip_address: 'Unknown' 
-        }]);
-      });
-  }
-});
+
 /* ==========================================
-   Track Visits on Every Page Load
+   Master Visitor Tracker (Ek hi dafa chalega)
    ========================================== */
 document.addEventListener('DOMContentLoaded', function() {
   if (window.supabase) {
@@ -247,8 +220,7 @@ document.addEventListener('DOMContentLoaded', function() {
       "https://vstehjndnusosehzjmab.supabase.co", 
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
     );
-    
-    // Free IP API se user ka IP lein
+
     fetch('https://api.ipify.org?format=json')
       .then(res => res.json())
       .then(data => {
