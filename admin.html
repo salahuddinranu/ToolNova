@@ -31,16 +31,18 @@
   <div id="loading" style="font-weight:bold; color:var(--color-primary);">Checking Admin Access...</div>
   
   <div id="admin-content" style="display:none;">
+    
     <!-- Pro Requests Section -->
-<div style="background:var(--color-card); border-radius:12px; padding:1.5rem; border:1px solid var(--color-border); margin-bottom:2rem;">
-  <h2 style="font-size:1.3rem; margin-bottom:1rem;">Payment Requests</h2>
-  <div style="overflow-x:auto;">
-    <table class="admin-table">
-      <thead><tr><th>Email</th><th>Payment Method</th><th>Date</th><th>Action</th></tr></thead>
-      <tbody id="request-list"></tbody>
-    </table>
-  </div>
-</div>
+    <div style="background:var(--color-card); border-radius:12px; padding:1.5rem; border:1px solid var(--color-border); margin-bottom:2rem;">
+      <h2 style="font-size:1.3rem; margin-bottom:1rem;">Pro Waitlist Requests</h2>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>Email</th><th>Payment Method</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="request-list"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-card"><p style="color:var(--color-text-muted); font-size:0.9rem;">Total Users</p><div class="stat-number" id="total-users">0</div></div>
       <div class="stat-card"><p style="color:var(--color-text-muted); font-size:0.9rem;">Pro Users</p><div class="stat-number" id="pro-users" style="color: #10b981;">0</div></div>
@@ -96,13 +98,35 @@
   }
 
   async function loadStats() {
-    // App Downloads
     const { count: dlCount } = await supabaseClient.from('app_downloads').select('*', { count: 'exact', head: true });
     document.getElementById('app-download-count').textContent = dlCount || 0;
 
-    // Total Visits
     const { count: visitCount } = await supabaseClient.from('visitor_logs').select('*', { count: 'exact', head: true });
     document.getElementById('total-visits-count').textContent = visitCount || 0;
+  }
+
+  async function loadRequests() {
+    const { data: requests, error } = await supabaseClient.from('pro_requests').select('*').order('created_at', { ascending: false });
+    const tbody = document.getElementById('request-list');
+    tbody.innerHTML = '';
+
+    if (error || !requests || requests.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No pending requests.</td></tr>';
+      return;
+    }
+
+    requests.forEach(req => {
+      const date = new Date(req.created_at).toLocaleDateString();
+      // Action button: (We can't easily get the user ID here by email without another query, so we just tell admin to search below)
+      tbody.innerHTML += `
+        <tr>
+          <td style="font-weight:600;">${req.user_email}</td>
+          <td>${req.payment_method}</td>
+          <td>${date}</td>
+          <td><span style="color:var(--color-primary); font-weight:bold; font-size:0.85rem;">Search email below & Make Pro</span></td>
+        </tr>
+      `;
+    });
   }
 
   function renderUsers(profiles) {
