@@ -173,7 +173,40 @@
           const adContainer = document.createElement('div');
           adContainer.id = 'auto-ad-slot';
           adContainer.style.cssText = 'margin: 3rem auto; max-width: 800px; min-height: 100px; background: var(--color-bg-tertiary); border: 1px dashed var(--color-border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); font-size: 0.8rem;';
-          adContainer.textContent = 'Advertisement Space (Google AdSense)';
+            // 5. Dynamic SEO & AdSense for Tool Pages
+  document.addEventListener('DOMContentLoaded', function() {
+    const path = window.location.pathname;
+    if (path.includes('/tools/') && window.ToolNova) {
+      const parts = path.split('/');
+      const toolId = parts[parts.length - 1].replace('.html', '');
+      const categoryId = parts[parts.length - 2];
+      const tool = window.ToolNova.getToolById(toolId);
+
+      if (tool) {
+        document.title = `${tool.name} — Free Online Tool | ToolNova`;
+        let metaDesc = document.querySelector('meta[name="description"]');
+        if (!metaDesc) {
+          metaDesc = document.createElement('meta');
+          metaDesc.name = "description";
+          document.head.appendChild(metaDesc);
+        }
+        metaDesc.content = `${tool.description} Free, fast, and 100% private.`;
+
+        const main = document.querySelector('main');
+        if (main && !document.getElementById('auto-ad-slot')) {
+          const adContainer = document.createElement('div');
+          adContainer.id = 'auto-ad-slot';
+          // Smart Ad Container: Initially hidden, no text
+          adContainer.style.cssText = 'display:none; margin: 3rem auto; max-width: 800px; min-height: 100px;';
+          
+          // Yahan future mein AdSense ka code aayega
+          // <ins class="adsbygoogle" ...></ins>
+          
+          main.appendChild(adContainer);
+        }
+      }
+    }
+  });
           main.appendChild(adContainer);
         }
       }
