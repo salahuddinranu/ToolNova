@@ -89,14 +89,15 @@
     }
   });
 
-  // 3. Live Search Dropdown
+  // 3. Live Search Dropdown (Smart Suggestions)
   document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('global-search');
     const searchBox = document.getElementById('global-search-form');
     if (!searchInput || !searchBox) return;
 
     const dropdown = document.createElement('div');
-    dropdown.style.cssText = 'position:absolute; top:100%; left:0; right:0; background:var(--color-card); border:1px solid var(--color-border); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); margin-top:0.5rem; max-height:300px; overflow-y:auto; z-index:100; display:none;';
+    dropdown.id = 'search-suggestions';
+    dropdown.style.cssText = 'position:absolute; top:100%; left:0; right:0; background:var(--color-card); border:1px solid var(--color-border); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); margin-top:0.5rem; max-height:400px; overflow-y:auto; z-index:100; display:none; padding:0.5rem;';
     searchBox.style.position = 'relative';
     searchBox.appendChild(dropdown);
 
@@ -107,25 +108,46 @@
         return;
       }
 
-      const results = window.ToolNova.TOOLS.filter(t => 
-        t.name.toLowerCase().includes(query) || 
-        t.tags.some(tag => tag.toLowerCase().includes(query))
-      ).slice(0, 5);
+      const results = window.ToolNova.TOOLS.filter(t => {
+        const searchable = (t.name + ' ' + t.category + ' ' + (t.tags ? t.tags.join(' ') : '') + ' ' + t.description).toLowerCase();
+        return searchable.includes(query);
+      }).slice(0, 6);
 
       if (results.length === 0) {
-        dropdown.innerHTML = '<div style="padding:1rem; color:var(--color-text-muted); text-align:center;">No tools found</div>';
+        dropdown.innerHTML = '<div style="padding:1rem; color:var(--color-text-muted); text-align:center; font-size:0.9rem;">No tools found</div>';
       } else {
         dropdown.innerHTML = results.map(t => `
-          <a href="/tools/${t.category}/${t.id}.html" style="display:flex; align-items:center; gap:1rem; padding:0.8rem 1rem; border-bottom:1px solid var(--color-border); color:var(--color-text); text-decoration:none;">
-            <span style="font-size:1.2rem;">${t.icon}</span>
-            <div>
-              <div style="font-weight:600; font-size:0.95rem;">${t.name}</div>
-              <div style="font-size:0.8rem; color:var(--color-text-muted);">${t.category.toUpperCase()}</div>
+          <a href="/tools/${t.category}/${t.id}.html" style="display:flex; align-items:center; gap:1rem; padding:0.75rem; border-radius:8px; color:var(--color-text); text-decoration:none; transition:background 0.2s;" onmouseover="this.style.background='var(--color-bg-secondary)'" onmouseout="this.style.background='transparent'">
+            <span style="font-size:1.2rem;">${t.icon || '🛠️'}</span>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:600; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.name}</div>
+              <div style="font-size:0.8rem; color:var(--color-text-muted); text-transform:capitalize;">${t.category}</div>
             </div>
+            <span style="font-size:0.8rem; color:var(--color-primary);">Open →</span>
           </a>
         `).join('');
       }
       dropdown.style.display = 'block';
+    });
+
+    searchBox.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const query = searchInput.value.trim();
+      if (!query) {
+        window.location.href = '/all-tools.html';
+        return;
+      }
+      
+      const results = window.ToolNova.TOOLS.filter(t => {
+        const searchable = (t.name + ' ' + t.category + ' ' + (t.tags ? t.tags.join(' ') : '')).toLowerCase();
+        return searchable.includes(query.toLowerCase());
+      });
+
+      if (results.length > 0) {
+        window.location.href = `/tools/${results[0].category}/${results[0].id}.html`;
+      } else {
+        window.location.href = '/all-tools.html?q=' + encodeURIComponent(query);
+      }
     });
 
     document.addEventListener('click', function(e) {
@@ -149,7 +171,7 @@
     }
   });
 
-  // 5. Dynamic SEO & AdSense for Tool Pages
+  // 5. Dynamic SEO & Smart AdSense for Tool Pages
   document.addEventListener('DOMContentLoaded', function() {
     const path = window.location.pathname;
     if (path.includes('/tools/') && window.ToolNova) {
@@ -172,46 +194,13 @@
         if (main && !document.getElementById('auto-ad-slot')) {
           const adContainer = document.createElement('div');
           adContainer.id = 'auto-ad-slot';
-          adContainer.style.cssText = 'margin: 3rem auto; max-width: 800px; min-height: 100px; background: var(--color-bg-tertiary); border: 1px dashed var(--color-border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); font-size: 0.8rem;';
-            // 5. Dynamic SEO & AdSense for Tool Pages
-  document.addEventListener('DOMContentLoaded', function() {
-    const path = window.location.pathname;
-    if (path.includes('/tools/') && window.ToolNova) {
-      const parts = path.split('/');
-      const toolId = parts[parts.length - 1].replace('.html', '');
-      const categoryId = parts[parts.length - 2];
-      const tool = window.ToolNova.getToolById(toolId);
-
-      if (tool) {
-        document.title = `${tool.name} — Free Online Tool | ToolNova`;
-        let metaDesc = document.querySelector('meta[name="description"]');
-        if (!metaDesc) {
-          metaDesc = document.createElement('meta');
-          metaDesc.name = "description";
-          document.head.appendChild(metaDesc);
-        }
-        metaDesc.content = `${tool.description} Free, fast, and 100% private.`;
-
-        const main = document.querySelector('main');
-        if (main && !document.getElementById('auto-ad-slot')) {
-          const adContainer = document.createElement('div');
-          adContainer.id = 'auto-ad-slot';
-          // Smart Ad Container: Initially hidden, no text
           adContainer.style.cssText = 'display:none; margin: 3rem auto; max-width: 800px; min-height: 100px;';
-          
-          // Yahan future mein AdSense ka code aayega
-          // <ins class="adsbygoogle" ...></ins>
-          
           main.appendChild(adContainer);
         }
       }
     }
   });
-          main.appendChild(adContainer);
-        }
-      }
-    }
-  });
+
   // 5.5 Privacy Badge for Tool Pages
   document.addEventListener('DOMContentLoaded', function() {
     const path = window.location.pathname;
@@ -241,6 +230,7 @@
       }
     }
   });
+
   // 6. Auto Tool Instructions & FAQ
   document.addEventListener('DOMContentLoaded', function() {
     const path = window.location.pathname;
@@ -297,7 +287,7 @@
     setTimeout(() => { toast.style.transform = 'translateX(-50%) translateY(100px)'; setTimeout(() => toast.remove(), 300); }, 3000);
   };
 
-  // 8. Cookie Consent (FIXED - Sirf ek dafa chalega)
+  // 8. Cookie Consent
   document.addEventListener('DOMContentLoaded', function() {
     if (localStorage.getItem('cookie_consent') === 'true') return;
     if (document.getElementById('cookie-banner')) return;
@@ -356,39 +346,37 @@
     }
   });
 
+  // 12. Global File Validation (Size & Type)
+  document.addEventListener('DOMContentLoaded', function() {
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    
+    document.querySelectorAll('input[type="file"]').forEach(function(input) {
+      input.addEventListener('change', function(e) {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        for (let i = 0; i < files.length; i++) {
+          if (files[i].size > MAX_FILE_SIZE) {
+            e.target.value = '';
+            if (window.showToast) {
+              window.showToast(`File is too large (${window.formatSize(files[i].size)}). Max limit is 10MB.`, 'error');
+            } else {
+              alert(`File is too large. Max limit is 10MB.`);
+            }
+            return;
+          }
+        }
+      });
+    });
+  });
+
 })();
+
 /* ==========================================
-   Auto Layout Loader (Injects Header/Footer)
+   Auto Layout Loader
    ========================================== */
 (function() {
   const script = document.createElement('script');
   script.src = '/assets/js/layout.js';
   document.head.appendChild(script);
 })();
-/* ==========================================
-   Global File Validation (Size & Type)
-   ========================================== */
-document.addEventListener('DOMContentLoaded', function() {
-  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-  
-  // Har file input ko monitor karein
-  document.querySelectorAll('input[type="file"]').forEach(function(input) {
-    input.addEventListener('change', function(e) {
-      const files = e.target.files;
-      if (!files || files.length === 0) return;
-
-      // Check 1: File Size (10MB limit for Free users)
-      for (let i = 0; i < files.length; i++) {
-        if (files[i].size > MAX_FILE_SIZE) {
-          e.target.value = ''; // Input clear karein
-          if (window.showToast) {
-            window.showToast(`File is too large (${window.formatSize(files[i].size)}). Max limit is 10MB.`, 'error');
-          } else {
-            alert(`File is too large. Max limit is 10MB.`);
-          }
-          return;
-        }
-      }
-    });
-  });
-});
