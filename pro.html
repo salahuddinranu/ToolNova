@@ -81,7 +81,19 @@
           <li>✅ <strong style="color:var(--color-text);">Advanced AI Models</strong></li>
           <li>✅ <strong style="color:var(--color-text);">Priority Support</strong></li>
         </ul>
+        
+        <!-- Default Button (For anonymous users) -->
         <button id="upgrade-btn" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">Upgrade to Pro</button>
+        
+        <!-- Waitlist Form (For logged-in Free users) -->
+        <div id="waitlist-form" style="display:none; margin-top:1rem; text-align:left;">
+          <p style="font-size:0.9rem; color:var(--color-text-secondary); margin-bottom:1rem;">Enter your email. We will contact you for manual payment.</p>
+          <input type="email" id="waitlist-email" placeholder="Your Email" style="width:100%; padding:0.8rem; border-radius:8px; border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text); margin-bottom:0.5rem;">
+          <input type="text" id="waitlist-proof" placeholder="Payment Method (e.g. JazzCash, EasyPaisa)" style="width:100%; padding:0.8rem; border-radius:8px; border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text); margin-bottom:0.5rem;">
+          <button id="waitlist-submit" class="btn btn-primary" style="width:100%; padding:1rem;" onclick="submitWaitlist()">Join Waitlist</button>
+          <p id="waitlist-msg" style="margin-top:0.5rem; font-size:0.85rem; text-align:center; font-weight:600;"></p>
+        </div>
+
       </div>
 
     </div>
@@ -95,7 +107,7 @@
       </details>
       <details style="padding: 1.5rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; cursor: pointer;">
         <summary style="font-weight: 700;">What payment methods do you accept?</summary>
-        <p style="margin-top: 0.75rem; color: var(--color-text-secondary);">We are currently setting up our payment gateway. Please check back soon!</p>
+        <p style="margin-top: 0.75rem; color: var(--color-text-secondary);">We are currently setting up our payment gateway. You can join the waitlist to get early access!</p>
       </details>
     </div>
   </div>
@@ -121,35 +133,67 @@
       const { data: { session } } = await supabaseClient.auth.getSession();
       const upgradeBtn = document.getElementById('upgrade-btn');
       
-      // Agar user logged in NAHI hai
+      // 1. Agar user logged in NAHI hai
       if (!session) {
         upgradeBtn.textContent = "Log In to Upgrade";
         upgradeBtn.onclick = () => window.location.href = "/login.html";
-        return; // Yahan ruk jao, aage ka code mat chalao
+        return;
       }
 
-      // Agar user logged in hai, to profile check karo
+      // 2. Agar user logged in hai, profile check karo
       const { data: profile, error } = await supabaseClient
         .from('profiles')
         .select('is_pro')
         .eq('id', session.user.id)
         .single();
       
-      // Agar database mein user Pro hai
+      // 3. Agar user Pro hai
       if (profile && profile.is_pro === true) {
         document.getElementById('pro-active-msg').style.display = 'block';
         document.getElementById('pricing-section').style.display = 'none';
         return;
       }
       
-      // Agar user logged in hai lekin Pro nahi hai
-      upgradeBtn.textContent = "Proceed to Payment";
-      upgradeBtn.onclick = () => alert("Payment gateway integration is coming soon. We are setting up a provider that works in Pakistan.");
+      // 4. Agar user logged in hai lekin Pro nahi hai
+      upgradeBtn.style.display = 'none'; // Button chhupao
+      document.getElementById('waitlist-form').style.display = 'block'; // Form dikhao
+      document.getElementById('waitlist-email').value = session.user.email; // Email pehle se daal do
       
     } catch (error) {
       console.error("Supabase Error:", error);
     }
   });
+
+  // Waitlist Submit Function
+  window.submitWaitlist = async function() {
+    const email = document.getElementById('waitlist-email').value;
+    const proof = document.getElementById('waitlist-proof').value;
+    const msg = document.getElementById('waitlist-msg');
+    const btn = document.getElementById('waitlist-submit');
+
+    if(!email) return alert("Please enter your email.");
+
+    btn.disabled = true;
+    btn.textContent = "Sending...";
+    msg.textContent = "";
+
+    const { error } = await supabaseClient.from('pro_requests').insert([{ 
+      user_email: email, 
+      payment_method: proof || 'Not specified'
+    }]);
+
+    if(error) {
+      msg.style.color = "var(--color-error)";
+      msg.textContent = "Error: " + error.message;
+    } else {
+      msg.style.color = "var(--color-success)";
+      msg.textContent = "✅ Request submitted! We will contact you soon.";
+      document.getElementById('waitlist-proof').value = '';
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Join Waitlist";
+  };
 </script>
 </body>
 </html>
