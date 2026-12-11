@@ -179,7 +179,35 @@
       }
     }
   });
-
+  // 5.5 Privacy Badge for Tool Pages
+  document.addEventListener('DOMContentLoaded', function() {
+    const path = window.location.pathname;
+    if (path.includes('/tools/') && window.ToolNova) {
+      const parts = path.split('/');
+      const toolId = parts[parts.length - 1].replace('.html', '');
+      const tool = window.ToolNova.getToolById(toolId);
+      
+      if (tool && tool.type) {
+        const main = document.querySelector('main');
+        if (main) {
+          const badge = document.createElement('div');
+          badge.style.cssText = 'display:inline-flex; align-items:center; gap:0.5rem; padding:0.4rem 0.8rem; border-radius:999px; font-size:0.8rem; font-weight:600; margin-bottom:1rem;';
+          
+          if (tool.type === 'client') {
+            badge.style.background = '#d1fae5';
+            badge.style.color = '#065f46';
+            badge.innerHTML = '🔒 <strong>Processed Locally:</strong> Your files never leave your device.';
+          } else if (tool.type === 'ai' || tool.type === 'server') {
+            badge.style.background = '#e0f2fe';
+            badge.style.color = '#0369a1';
+            badge.innerHTML = '🔐 <strong>Secure Server:</strong> Data is sent to our secure backend for processing and is not stored.';
+          }
+          
+          main.insertBefore(badge, main.firstChild);
+        }
+      }
+    }
+  });
   // 6. Auto Tool Instructions & FAQ
   document.addEventListener('DOMContentLoaded', function() {
     const path = window.location.pathname;
