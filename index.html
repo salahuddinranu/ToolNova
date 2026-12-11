@@ -143,7 +143,31 @@
   <section id="categories" class="section" style="background:var(--color-bg-secondary);">
     <div class="container">
       <div class="section-header"><h2>Browse by Category</h2><p>Every category you need — from documents to developers.</p></div>
-      <div class="category-grid" id="category-grid"></div>
+            <!-- Skeleton Loader (Visible while JS loads) -->
+      <div id="category-skeleton" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.5rem;">
+        <div style="height:120px; background:var(--color-bg-tertiary); border-radius:12px; animation:pulse 1.5s infinite;"></div>
+        <div style="height:120px; background:var(--color-bg-tertiary); border-radius:12px; animation:pulse 1.5s infinite;"></div>
+        <div style="height:120px; background:var(--color-bg-tertiary); border-radius:12px; animation:pulse 1.5s infinite;"></div>
+        <div style="height:120px; background:var(--color-bg-tertiary); border-radius:12px; animation:pulse 1.5s infinite;"></div>
+      </div>
+
+      <!-- Actual Grid (Initially Hidden) -->
+      <div class="category-grid" id="category-grid" style="display:none;"></div>
+
+      <!-- Noscript Fallback -->
+      <noscript>
+        <div style="text-align:center; padding:2rem; background:var(--color-card); border-radius:12px; border:1px solid var(--color-error); color:var(--color-error); font-weight:600;">
+          JavaScript is disabled in your browser. Please enable it to view tools dynamically, or <a href="/all-tools.html" style="color:var(--color-primary); text-decoration:underline;">browse all tools here</a>.
+        </div>
+      </noscript>
+
+      <style>
+        @keyframes pulse {
+          0% { opacity: 1; }
+          50% { opacity: 0.5; }
+          100% { opacity: 1; }
+        }
+      </style>
     </div>
   </section>
 
@@ -226,6 +250,23 @@
     const yearEl = document.getElementById('year'); if(yearEl) yearEl.textContent = new Date().getFullYear();
     const catGrid = document.getElementById('category-grid');
     if(catGrid && window.ToolNova) {
+          const catGrid = document.getElementById('category-grid');
+    const catSkeleton = document.getElementById('category-skeleton');
+
+    if(catGrid && window.ToolNova) {
+      const counts = window.ToolNova.getCategoryCounts();
+      catGrid.innerHTML = window.ToolNova.CATEGORIES.map(cat => `
+        <a class="category-card" href="/all-tools.html?category=${cat.id}">
+          <div class="category-icon">${cat.icon}</div>
+          <h3>${cat.name}</h3>
+          <p>${counts[cat.id] || 0} tools available</p>
+        </a>
+      `).join('');
+      
+      // Skeleton Hide Karein, Actual Grid Show Karein
+      if(catSkeleton) catSkeleton.style.display = 'none';
+      if(catGrid) catGrid.style.display = 'grid';
+    }
       const counts = window.ToolNova.getCategoryCounts();
       catGrid.innerHTML = window.ToolNova.CATEGORIES.map(cat => `<a class="category-card" href="/all-tools.html?category=${cat.id}"><div class="category-icon">${cat.icon}</div><h3>${cat.name}</h3><p>${counts[cat.id] || 0} tools available</p></a>`).join('');
     }
