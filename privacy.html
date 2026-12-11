@@ -9,18 +9,25 @@
 </head>
 <body>
 <header class="site-header"><div class="container"><nav class="nav"><a href="/" class="logo"><span class="logo-mark">T</span><span>ToolNova</span></a><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/all-tools.html">All Tools</a></li></ul><div class="nav-actions"><button id="theme-toggle" class="icon-btn"><span id="theme-icon">🌙</span></button></div></nav></div></header>
+
 <main class="container" style="max-width:800px;padding:4rem 1rem;">
   <h1 style="font-size:2.5rem;margin-bottom:1rem;">Privacy Policy</h1>
   <p style="color:var(--color-text-muted);margin-bottom:2rem;">Last updated: Today</p>
-  <h2 style="margin-top:2rem;margin-bottom:1rem;">1. Your Data is Yours</h2>
-  <p style="color:var(--color-text-secondary);line-height:1.8;">Most tools on ToolNova run entirely in your web browser. When you use tools like the Image Compressor or PDF Converter, your files are processed locally on your device and are never uploaded to our servers.</p>
-  <h2 style="margin-top:2rem;margin-bottom:1rem;">2. AI Tools</h2>
-  <p style="color:var(--color-text-secondary);line-height:1.8;">For AI-powered tools, the text you provide is sent to our secure server providers (like Supabase and Groq) strictly for processing the request. We do not permanently store your text.</p>
+  
+  <h2 style="margin-top:2rem;margin-bottom:1rem;">1. Local Processing (Most Tools)</h2>
+  <p style="color:var(--color-text-secondary);line-height:1.8;">Most tools on ToolNova (like Image Compressor, PDF Merger, Word Counter, and Developer Tools) run entirely in your web browser using modern web technology. When you use these tools, your files and data are never uploaded to our servers. They remain 100% private on your device. You can even turn off your internet after the page loads, and these tools will continue to work.</p>
+  
+  <h2 style="margin-top:2rem;margin-bottom:1rem;">2. AI Tools & Server Processing</h2>
+  <p style="color:var(--color-text-secondary);line-height:1.8;">For AI-powered tools (like AI Summarizer and Video Summarizer), the text or links you provide are sent to our secure backend (Supabase) and processed by third-party AI providers (like Groq). We do not store your text permanently, and we do not use it for training. If you are using a tool that sends data to a server, a blue "Secure Server" badge will be clearly shown on that tool's page so you know exactly how your data is handled.</p>
+  
   <h2 style="margin-top:2rem;margin-bottom:1rem;">3. Cookies & Analytics</h2>
-  <p style="color:var(--color-text-secondary);line-height:1.8;">We may use basic cookies to remember your theme preference (Dark/Light mode). If we use analytics or advertising in the future, this policy will be updated.</p>
+  <p style="color:var(--color-text-secondary);line-height:1.8;">We use basic cookies and local storage to remember your theme preference (Dark/Light mode), your cookie consent choice, and your recently used tools. If we use analytics or advertising in the future, this policy will be updated to reflect that.</p>
+
+  <h2 style="margin-top:2rem;margin-bottom:1rem;">4. Your Rights</h2>
+  <p style="color:var(--color-text-secondary);line-height:1.8;">You have the right to use our tools without creating an account. If you choose to create an account (for Pro features), you can request deletion of your account and data at any time by contacting us.</p>
 </main>
+
 <footer class="site-footer"><div class="container"><div class="footer-bottom" style="border:none;"><span>© <span id="year"></span> ToolNova.</span></div></div></footer>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-  <script src="/assets/js/auto-links.js"></script>
 </body>
 </html>
