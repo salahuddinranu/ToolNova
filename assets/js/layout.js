@@ -238,3 +238,30 @@ document.addEventListener('DOMContentLoaded', function() {
       });
   }
 });
+/* ==========================================
+   Track Visits on Every Page Load
+   ========================================== */
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.supabase) {
+    const client = window.supabase.createClient(
+      "https://vstehjndnusosehzjmab.supabase.co", 
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
+    );
+    
+    // Free IP API se user ka IP lein
+    fetch('https://api.ipify.org?format=json')
+      .then(res => res.json())
+      .then(data => {
+        client.from('visitor_logs').insert([{ 
+          user_email: 'Visitor', 
+          ip_address: data.ip 
+        }]);
+      })
+      .catch(() => {
+        client.from('visitor_logs').insert([{ 
+          user_email: 'Visitor', 
+          ip_address: 'Unknown' 
+        }]);
+      });
+  }
+});
