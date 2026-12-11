@@ -3,6 +3,7 @@
   const currentPath = window.location.pathname;
 
   const newHeaderHTML = `
+  <a href="#main-content" class="skip-link">Skip to content</a>
   <header class="site-header">
     <div class="container">
       <nav class="nav" aria-label="Main navigation">
@@ -155,7 +156,7 @@
         }
       });
 
-      // B. Har visit ko database mein save karein (Error Handling ke sath)
+      // B. Har visit ko database mein save karein
       fetch('https://api.ipify.org?format=json')
         .then(res => res.json())
         .then(data => {
@@ -163,11 +164,8 @@
             user_email: 'Visitor', 
             ip_address: data.ip 
           }]).then(({ error }) => {
-            if (error) {
-              console.error("❌ Supabase Insert Error:", error.message);
-            } else {
-              console.log("✅ Visit tracked in database successfully");
-            }
+            if (error) console.error("❌ Supabase Insert Error:", error.message);
+            else console.log("✅ Visit tracked in database successfully");
           });
         })
         .catch(() => {
