@@ -80,8 +80,9 @@
     const { data: { session } } = await supabaseClient.auth.getSession();
     document.getElementById('loading').style.display = 'none';
 
+    // STRICT CHECK: Agar admin nahi hai, to foran homepage par redirect
     if (!session || session.user.email !== ADMIN_EMAIL) {
-      document.getElementById('access-denied').style.display = 'block';
+      window.location.replace("/");
       return;
     }
 
@@ -117,7 +118,6 @@
 
     requests.forEach(req => {
       const date = new Date(req.created_at).toLocaleDateString();
-      // Action button: (We can't easily get the user ID here by email without another query, so we just tell admin to search below)
       tbody.innerHTML += `
         <tr>
           <td style="font-weight:600;">${req.user_email}</td>
