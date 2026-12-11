@@ -83,8 +83,22 @@
         </div>
       </div>
       <div style="border-top:1px solid var(--color-border); padding-top:2rem; margin-top:2rem; margin-bottom:2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-        <div><h4 style="font-size:1.1rem; margin-bottom:0.25rem;">Subscribe to our Newsletter</h4><p style="font-size:0.9rem; color:var(--color-text-secondary);">Get updates on new tools and features.</p></div>
-        <form style="display:flex; gap:0.5rem; flex:1; max-width:400px;" onsubmit="event.preventDefault(); alert('Subscribed successfully!'); this.reset();"><input type="email" placeholder="Enter your email" required style="flex:1; padding:0.75rem 1rem; border-radius:var(--radius-md); border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text);"><button type="submit" class="btn btn-primary">Subscribe</button></form>
+        <div>
+          <h4 style="font-size:1.1rem; margin-bottom:0.25rem;">Subscribe to our Newsletter</h4>
+          <p style="font-size:0.9rem; color:var(--color-text-secondary);">Get updates on new tools and features.</p>
+        </div>
+        <div style="flex:1; max-width:400px;">
+          <form id="newsletter-form" style="display:flex; gap:0.5rem; flex-direction:column;">
+            <div style="display:flex; gap:0.5rem;">
+              <input type="email" id="newsletter-email" placeholder="Enter your email" required style="flex:1; padding:0.75rem 1rem; border-radius:var(--radius-md); border:1px solid var(--color-border); background:var(--color-bg); color:var(--color-text);">
+              <button type="submit" id="newsletter-btn" class="btn btn-primary">Subscribe</button>
+            </div>
+            <label style="font-size:0.75rem; color:var(--color-text-muted); display:flex; gap:0.5rem; align-items:center;">
+              <input type="checkbox" required style="width:12px; height:12px;"> I agree to receive emails from ToolNova.
+            </label>
+            <p id="newsletter-msg" style="font-size:0.8rem; font-weight:600; display:none; margin:0;"></p>
+          </form>
+        </div>
       </div>
       <div class="footer-bottom"><span>© <span id="year"></span> ToolNova. All rights reserved.</span><span>Made with ❤️ for the web</span></div>
     </div>
@@ -144,6 +158,54 @@
             li.innerHTML = `<a href="/dashboard.html" style="font-weight:bold; color:var(--color-primary);">Dashboard</a>`;
             nav.appendChild(li);
           }
+        }
+      });
+    }
+
+    // 6. Newsletter Form Logic
+    const form = document.getElementById('newsletter-form');
+    if (form) {
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const emailInput = document.getElementById('newsletter-email');
+        const btn = document.getElementById('newsletter-btn');
+        const msg = document.getElementById('newsletter-msg');
+        const email = emailInput.value.trim();
+
+        if (!email) return;
+
+        btn.textContent = "Subscribing...";
+        btn.disabled = true;
+        msg.style.display = 'none';
+
+        try {
+          if (!window.supabase) throw new Error("Supabase not loaded");
+          const client = window.supabase.createClient(
+            "https://vstehjndnusosehzjmab.supabase.co", 
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzdGVoam5kbnVzb3NlaHpqbWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTQwMDksImV4cCI6MjExMTA5MDAwOX0.YN5KhlO1ORps2w8R3EHc-EY6V1bUTf1YFxqQYJmQXpA"
+          );
+
+          const { error } = await client.from('newsletter_subscribers').insert([{ email: email }]);
+
+          if (error) {
+            if (error.code === '23505') { // Unique violation (already subscribed)
+              throw new Error("This email is already subscribed!");
+            }
+            throw error;
+          }
+
+          msg.style.display = 'block';
+          msg.style.color = 'var(--color-success)';
+          msg.textContent = '✅ Subscribed successfully!';
+          form.reset();
+
+        } catch (err) {
+          msg.style.display = 'block';
+          msg.style.color = 'var(--color-error)';
+          msg.textContent = '❌ ' + err.message;
+        } finally {
+          btn.textContent = "Subscribe";
+          btn.disabled = false;
         }
       });
     }
