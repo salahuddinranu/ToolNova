@@ -258,7 +258,7 @@
               <div style="background: var(--color-bg-secondary); padding: 1.5rem; border-radius: var(--radius-lg);">
                 <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">How to Use ${tool.name}</h3>
                 <ol style="margin-left: 1.2rem; color: var(--color-text-secondary); font-size: 0.95rem; line-height: 1.8;">
-                  <li>Upload your file or enter text.</li>
+                  <li>Upload your file or enter text. <strong>(Free limit: Max 10MB per file)</strong></li>
                   <li>Configure settings if available.</li>
                   <li>Click the process button.</li>
                   <li>Preview and Download.</li>
@@ -365,3 +365,30 @@
   script.src = '/assets/js/layout.js';
   document.head.appendChild(script);
 })();
+/* ==========================================
+   Global File Validation (Size & Type)
+   ========================================== */
+document.addEventListener('DOMContentLoaded', function() {
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+  
+  // Har file input ko monitor karein
+  document.querySelectorAll('input[type="file"]').forEach(function(input) {
+    input.addEventListener('change', function(e) {
+      const files = e.target.files;
+      if (!files || files.length === 0) return;
+
+      // Check 1: File Size (10MB limit for Free users)
+      for (let i = 0; i < files.length; i++) {
+        if (files[i].size > MAX_FILE_SIZE) {
+          e.target.value = ''; // Input clear karein
+          if (window.showToast) {
+            window.showToast(`File is too large (${window.formatSize(files[i].size)}). Max limit is 10MB.`, 'error');
+          } else {
+            alert(`File is too large. Max limit is 10MB.`);
+          }
+          return;
+        }
+      }
+    });
+  });
+});
