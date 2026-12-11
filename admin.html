@@ -100,6 +100,7 @@
     loadUsers();
     loadStats();
     loadRequests();
+    loadSubscribers();
   }
 
   async function loadUsers() {
@@ -114,6 +115,30 @@
 
     const { count: visitCount } = await supabaseClient.from('visitor_logs').select('*', { count: 'exact', head: true });
     document.getElementById('total-visits-count').textContent = visitCount || 0;
+  }
+    async function loadSubscribers() {
+    const { data: subs, error } = await supabaseClient
+      .from('newsletter_subscribers')
+      .select('*')
+      .order('subscribed_at', { ascending: false });
+
+    const tbody = document.getElementById('newsletter-list');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (error || !subs || subs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">No subscribers yet.</td></tr>';
+      return;
+    }
+
+    subs.forEach(sub => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${sub.email}</td>
+          <td>${new Date(sub.subscribed_at).toLocaleDateString()}</td>
+        </tr>
+      `;
+    });
   }
   async function loadNewsletter() {
     const { data: subs } = await supabaseClient.from('newsletter_subscribers').select('*').order('subscribed_at', { ascending: false });
