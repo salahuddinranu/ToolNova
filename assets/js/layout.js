@@ -78,7 +78,7 @@
           <ul>
             <li><a href="/privacy.html">Privacy</a></li>
             <li><a href="/terms.html">Terms</a></li>
-            <li><a href="/contact.html">Help</a></li>
+            <li><a href="/help.html">Help / FAQ</a></li>
           </ul>
         </div>
       </div>
